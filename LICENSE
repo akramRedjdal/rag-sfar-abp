@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-This license covers the source code of this repository only. It does not cover
-the SFAR guideline (RFE Antibioprophylaxie V3.1) nor the question sets used for
-evaluation, which are not distributed here. Components installed from other
-repositories keep their own licenses (see ATTRIBUTION.md).
