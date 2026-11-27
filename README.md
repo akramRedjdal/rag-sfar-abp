@@ -32,7 +32,8 @@ complète.
 ## Ce qui vient d'autres dépôts
 
 Ce projet s'appuie sur le travail d'autres membres de l'équipe. Trois briques ne sont pas développées ici et leur code
-n'est pas recopié dans ce dépôt : elles s'installent depuis leur propre dépôt, à une version fixée (un commit précis).
+n'est pas recopié dans ce dépôt : elles sont liées comme sous-modules git dans `external/` et s'installent depuis leur
+propre dépôt, à une version fixée (un commit précis).
 Les résultats restent ainsi reproductibles même si ces dépôts évoluent.
 
 | Brique | Rôle dans ce projet | Dépôt d'origine | Version utilisée |
@@ -132,7 +133,7 @@ Dans `systemes/` et `recherche/`, le nom indique la lecture du PDF et le découp
 | `results/` | `RESULTATS.md` (résumé publié) ; chaque expérience y écrit son dossier : configuration utilisée (`config.yaml`), réponses (`reponses.jsonl`), verdicts du juge |
 | `scripts/` | notation sans LLM, rangement des résultats, génération du résumé |
 | `notebooks/` | démarrage sur le serveur LibreDataHub, étapes de la lecture du PDF |
-| `external/` | instructions d'installation de l'évaluateur commun et de l'approche arbre, depuis leurs dépôts (`external/README.md`) |
+| `external/` | sous-modules git vers les dépôts du moteur C8, de l'approche arbre et de l'évaluateur commun, fixés sur les commits utilisés (`external/README.md`) |
 
 ## Données
 
@@ -156,13 +157,15 @@ Les fichiers tirés du PDF (pages en texte, guide complet en texte, index de rec
 Python 3.10 ou plus récent. Un processeur suffit, pas besoin de carte graphique.
 
 ```bash
+git clone --recursive https://github.com/akramRedjdal/rag-sfar-abp.git && cd rag-sfar-abp
 python3 -m venv .venv && source .venv/bin/activate
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e ".[dense,dev]"     # installe aussi le moteur C8, à la version fixée
 ```
 
-L'évaluateur commun (pour noter les réponses) et l'approche arbre sont facultatifs. Ils s'installent depuis leurs
-dépôts en suivant `external/README.md`.
+`--recursive` récupère aussi les dépôts des autres membres de l'équipe, rangés dans `external/` comme sous-modules git.
+L'évaluateur commun (pour noter les réponses) et l'approche arbre sont facultatifs : leur installation est décrite
+dans `external/README.md`.
 
 Sur le serveur LibreDataHub, suivre `notebooks/00_demarrage_ldh.ipynb`.
 

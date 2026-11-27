@@ -17,9 +17,6 @@ results/*
 !results/RESULTATS.md
 logs/
 
-# dépôts externes clonés localement (voir external/README.md)
-external/*/
-
 # artefacts de construction
 build/
 dist/

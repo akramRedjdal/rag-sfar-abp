@@ -1,0 +1,9 @@
+[submodule "external/AlpaRagSfar"]
+	path = external/AlpaRagSfar
+	url = https://github.com/Chichou118/AlpaRagSfar.git
+[submodule "external/datathon-sfar-rag"]
+	path = external/datathon-sfar-rag
+	url = https://github.com/SamuelAnsel/datathon-sfar-rag.git
+[submodule "external/sfar-rag-datathon"]
+	path = external/sfar-rag-datathon
+	url = https://github.com/timothim/sfar-rag-datathon.git
