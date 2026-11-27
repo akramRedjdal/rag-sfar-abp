@@ -1,0 +1,2244 @@
+{
+ "bench200": [
+  {
+   "run": "serveur_bench200__aucune__P02",
+   "libelle": "LLM seul",
+   "famille": "contrôle",
+   "retenu": false,
+   "n": 193,
+   "reponses": 193,
+   "stricte": 0.4715,
+   "critique": 0.4301,
+   "exact": 0.5285,
+   "complet": 0.5337,
+   "comportement": 0.7047,
+   "par": {
+    "primary_category": {
+     "réponse directe": {
+      "n": 6,
+      "stricte": 4,
+      "critique": 2
+     },
+     "dépend d'une condition": {
+      "n": 60,
+      "stricte": 30,
+      "critique": 23
+     },
+     "négation": {
+      "n": 57,
+      "stricte": 41,
+      "critique": 15
+     },
+     "lecture de tableau": {
+      "n": 61,
+      "stricte": 14,
+      "critique": 36
+     },
+     "plusieurs passages à combiner": {
+      "n": 6,
+      "stricte": 2,
+      "critique": 4
+     },
+     "Autres": {
+      "n": 3,
+      "stricte": 0,
+      "critique": 3
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 20,
+      "stricte": 11,
+      "critique": 8
+     },
+     "ORL, maxillo-faciale": {
+      "n": 31,
+      "stricte": 16,
+      "critique": 13
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 15,
+      "stricte": 4,
+      "critique": 10
+     },
+     "Ophtalmologie": {
+      "n": 6,
+      "stricte": 2,
+      "critique": 4
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 13,
+      "stricte": 6,
+      "critique": 4
+     },
+     "Vasculaire": {
+      "n": 12,
+      "stricte": 10,
+      "critique": 2
+     },
+     "Thoracique": {
+      "n": 8,
+      "stricte": 5,
+      "critique": 3
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 31,
+      "stricte": 15,
+      "critique": 13
+     },
+     "Chirurgie plastique": {
+      "n": 13,
+      "stricte": 8,
+      "critique": 5
+     },
+     "Digestif": {
+      "n": 30,
+      "stricte": 9,
+      "critique": 15
+     },
+     "Urologie": {
+      "n": 14,
+      "stricte": 5,
+      "critique": 6
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 26,
+      "stricte": 20,
+      "critique": 4
+     },
+     "moyenne": {
+      "n": 139,
+      "stricte": 61,
+      "critique": 62
+     },
+     "difficile": {
+      "n": 28,
+      "stricte": 10,
+      "critique": 17
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 91,
+      "stricte": 48,
+      "critique": 35
+     },
+     "adulte et enfant": {
+      "n": 52,
+      "stricte": 26,
+      "critique": 19
+     },
+     "non précisé": {
+      "n": 35,
+      "stricte": 14,
+      "critique": 18
+     },
+     "pédiatrie": {
+      "n": 15,
+      "stricte": 3,
+      "critique": 11
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 83,
+      "stricte": 16,
+      "critique": 51
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 56,
+      "stricte": 39,
+      "critique": 15
+     },
+     "association de molécules": {
+      "n": 9,
+      "stricte": 2,
+      "critique": 7
+     },
+     "selon le contexte": {
+      "n": 7,
+      "stricte": 1,
+      "critique": 5
+     },
+     "QCM": {
+      "n": 37,
+      "stricte": 32,
+      "critique": 5
+     },
+     "Autres": {
+      "n": 1,
+      "stricte": 1,
+      "critique": 0
+     }
+    }
+   },
+   "recherche": {
+    "n": 193,
+    "suffisant": 0.0,
+    "croise": {
+     "manque_juste": 91,
+     "manque_faux": 102
+    }
+   }
+  },
+  {
+   "run": "serveur_bench200__timothim_c8__P02",
+   "libelle": "RAG C8",
+   "famille": "RAG",
+   "retenu": true,
+   "n": 185,
+   "reponses": 193,
+   "stricte": 0.9135,
+   "critique": 0.0432,
+   "exact": 0.9135,
+   "complet": 0.9459,
+   "comportement": 0.9514,
+   "par": {
+    "primary_category": {
+     "réponse directe": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "dépend d'une condition": {
+      "n": 57,
+      "stricte": 51,
+      "critique": 3
+     },
+     "négation": {
+      "n": 56,
+      "stricte": 55,
+      "critique": 1
+     },
+     "lecture de tableau": {
+      "n": 57,
+      "stricte": 48,
+      "critique": 4
+     },
+     "plusieurs passages à combiner": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Autres": {
+      "n": 3,
+      "stricte": 3,
+      "critique": 0
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 20,
+      "stricte": 18,
+      "critique": 1
+     },
+     "ORL, maxillo-faciale": {
+      "n": 31,
+      "stricte": 27,
+      "critique": 2
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 15,
+      "stricte": 14,
+      "critique": 0
+     },
+     "Ophtalmologie": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 12,
+      "stricte": 12,
+      "critique": 0
+     },
+     "Vasculaire": {
+      "n": 11,
+      "stricte": 11,
+      "critique": 0
+     },
+     "Thoracique": {
+      "n": 7,
+      "stricte": 7,
+      "critique": 0
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 30,
+      "stricte": 28,
+      "critique": 1
+     },
+     "Chirurgie plastique": {
+      "n": 13,
+      "stricte": 13,
+      "critique": 0
+     },
+     "Digestif": {
+      "n": 26,
+      "stricte": 22,
+      "critique": 3
+     },
+     "Urologie": {
+      "n": 14,
+      "stricte": 11,
+      "critique": 1
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 25,
+      "stricte": 25,
+      "critique": 0
+     },
+     "moyenne": {
+      "n": 133,
+      "stricte": 120,
+      "critique": 7
+     },
+     "difficile": {
+      "n": 27,
+      "stricte": 24,
+      "critique": 1
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 86,
+      "stricte": 80,
+      "critique": 3
+     },
+     "adulte et enfant": {
+      "n": 51,
+      "stricte": 48,
+      "critique": 1
+     },
+     "non précisé": {
+      "n": 33,
+      "stricte": 30,
+      "critique": 1
+     },
+     "pédiatrie": {
+      "n": 15,
+      "stricte": 11,
+      "critique": 3
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 81,
+      "stricte": 69,
+      "critique": 5
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 55,
+      "stricte": 54,
+      "critique": 1
+     },
+     "association de molécules": {
+      "n": 9,
+      "stricte": 8,
+      "critique": 0
+     },
+     "selon le contexte": {
+      "n": 7,
+      "stricte": 6,
+      "critique": 1
+     },
+     "QCM": {
+      "n": 32,
+      "stricte": 31,
+      "critique": 1
+     },
+     "Autres": {
+      "n": 1,
+      "stricte": 1,
+      "critique": 0
+     }
+    }
+   },
+   "recherche": {
+    "n": 185,
+    "suffisant": 0.6865,
+    "croise": {
+     "trouve_juste": 120,
+     "manque_juste": 49,
+     "manque_faux": 9,
+     "trouve_faux": 7
+    }
+   }
+  },
+  {
+   "run": "serveur_bench200__timothim_c10_crag__P02",
+   "libelle": "RAG C10 + CRAG",
+   "famille": "RAG",
+   "retenu": false,
+   "n": 193,
+   "reponses": 193,
+   "stricte": 0.886,
+   "critique": 0.0725,
+   "exact": 0.886,
+   "complet": 0.9326,
+   "comportement": 0.9378,
+   "par": {
+    "primary_category": {
+     "réponse directe": {
+      "n": 6,
+      "stricte": 5,
+      "critique": 0
+     },
+     "dépend d'une condition": {
+      "n": 60,
+      "stricte": 50,
+      "critique": 6
+     },
+     "négation": {
+      "n": 57,
+      "stricte": 54,
+      "critique": 2
+     },
+     "lecture de tableau": {
+      "n": 61,
+      "stricte": 53,
+      "critique": 6
+     },
+     "plusieurs passages à combiner": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Autres": {
+      "n": 3,
+      "stricte": 3,
+      "critique": 0
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 20,
+      "stricte": 18,
+      "critique": 0
+     },
+     "ORL, maxillo-faciale": {
+      "n": 31,
+      "stricte": 26,
+      "critique": 4
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 15,
+      "stricte": 13,
+      "critique": 0
+     },
+     "Ophtalmologie": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 13,
+      "stricte": 11,
+      "critique": 2
+     },
+     "Vasculaire": {
+      "n": 12,
+      "stricte": 12,
+      "critique": 0
+     },
+     "Thoracique": {
+      "n": 8,
+      "stricte": 7,
+      "critique": 1
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 31,
+      "stricte": 28,
+      "critique": 2
+     },
+     "Chirurgie plastique": {
+      "n": 13,
+      "stricte": 12,
+      "critique": 1
+     },
+     "Digestif": {
+      "n": 30,
+      "stricte": 27,
+      "critique": 2
+     },
+     "Urologie": {
+      "n": 14,
+      "stricte": 11,
+      "critique": 2
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 26,
+      "stricte": 25,
+      "critique": 1
+     },
+     "moyenne": {
+      "n": 139,
+      "stricte": 122,
+      "critique": 12
+     },
+     "difficile": {
+      "n": 28,
+      "stricte": 24,
+      "critique": 1
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 91,
+      "stricte": 82,
+      "critique": 6
+     },
+     "adulte et enfant": {
+      "n": 52,
+      "stricte": 51,
+      "critique": 0
+     },
+     "non précisé": {
+      "n": 35,
+      "stricte": 29,
+      "critique": 3
+     },
+     "pédiatrie": {
+      "n": 15,
+      "stricte": 9,
+      "critique": 5
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 83,
+      "stricte": 67,
+      "critique": 10
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 56,
+      "stricte": 53,
+      "critique": 2
+     },
+     "association de molécules": {
+      "n": 9,
+      "stricte": 8,
+      "critique": 1
+     },
+     "selon le contexte": {
+      "n": 7,
+      "stricte": 5,
+      "critique": 1
+     },
+     "QCM": {
+      "n": 37,
+      "stricte": 37,
+      "critique": 0
+     },
+     "Autres": {
+      "n": 1,
+      "stricte": 1,
+      "critique": 0
+     }
+    }
+   },
+   "recherche": {
+    "n": 193,
+    "suffisant": 0.8653,
+    "croise": {
+     "trouve_juste": 152,
+     "trouve_faux": 15,
+     "manque_juste": 19,
+     "manque_faux": 7
+    }
+   }
+  },
+  {
+   "run": "serveur_bench200__oracle__P02",
+   "libelle": "LLM + passages de référence",
+   "famille": "contrôle",
+   "retenu": false,
+   "n": 193,
+   "reponses": 193,
+   "stricte": 0.7876,
+   "critique": 0.1762,
+   "exact": 0.8031,
+   "complet": 0.8705,
+   "comportement": 0.9171,
+   "par": {
+    "primary_category": {
+     "réponse directe": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "dépend d'une condition": {
+      "n": 60,
+      "stricte": 52,
+      "critique": 4
+     },
+     "négation": {
+      "n": 57,
+      "stricte": 41,
+      "critique": 15
+     },
+     "lecture de tableau": {
+      "n": 61,
+      "stricte": 45,
+      "critique": 14
+     },
+     "plusieurs passages à combiner": {
+      "n": 6,
+      "stricte": 5,
+      "critique": 1
+     },
+     "Autres": {
+      "n": 3,
+      "stricte": 3,
+      "critique": 0
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 20,
+      "stricte": 16,
+      "critique": 4
+     },
+     "ORL, maxillo-faciale": {
+      "n": 31,
+      "stricte": 22,
+      "critique": 8
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 15,
+      "stricte": 11,
+      "critique": 3
+     },
+     "Ophtalmologie": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 13,
+      "stricte": 8,
+      "critique": 5
+     },
+     "Vasculaire": {
+      "n": 12,
+      "stricte": 11,
+      "critique": 0
+     },
+     "Thoracique": {
+      "n": 8,
+      "stricte": 8,
+      "critique": 0
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 31,
+      "stricte": 24,
+      "critique": 4
+     },
+     "Chirurgie plastique": {
+      "n": 13,
+      "stricte": 8,
+      "critique": 5
+     },
+     "Digestif": {
+      "n": 30,
+      "stricte": 26,
+      "critique": 4
+     },
+     "Urologie": {
+      "n": 14,
+      "stricte": 12,
+      "critique": 1
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 26,
+      "stricte": 22,
+      "critique": 4
+     },
+     "moyenne": {
+      "n": 139,
+      "stricte": 112,
+      "critique": 23
+     },
+     "difficile": {
+      "n": 28,
+      "stricte": 18,
+      "critique": 7
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 91,
+      "stricte": 71,
+      "critique": 15
+     },
+     "adulte et enfant": {
+      "n": 52,
+      "stricte": 42,
+      "critique": 9
+     },
+     "non précisé": {
+      "n": 35,
+      "stricte": 29,
+      "critique": 5
+     },
+     "pédiatrie": {
+      "n": 15,
+      "stricte": 10,
+      "critique": 5
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 83,
+      "stricte": 65,
+      "critique": 14
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 56,
+      "stricte": 41,
+      "critique": 13
+     },
+     "association de molécules": {
+      "n": 9,
+      "stricte": 8,
+      "critique": 0
+     },
+     "selon le contexte": {
+      "n": 7,
+      "stricte": 6,
+      "critique": 1
+     },
+     "QCM": {
+      "n": 37,
+      "stricte": 31,
+      "critique": 6
+     },
+     "Autres": {
+      "n": 1,
+      "stricte": 1,
+      "critique": 0
+     }
+    }
+   },
+   "recherche": {
+    "n": 193,
+    "suffisant": 0.9326,
+    "croise": {
+     "trouve_juste": 141,
+     "trouve_faux": 39,
+     "manque_faux": 2,
+     "manque_juste": 11
+    }
+   }
+  }
+ ],
+ "bench171": [
+  {
+   "run": "serveur__timothim_c8__P02",
+   "libelle": "RAG C8",
+   "famille": "RAG",
+   "retenu": true,
+   "n": 165,
+   "reponses": 166,
+   "stricte": 0.8667,
+   "critique": 0.103,
+   "exact": 0.8909,
+   "complet": 0.9152,
+   "comportement": 0.9152,
+   "par": {
+    "primary_category": {
+     "dépend d'une condition": {
+      "n": 45,
+      "stricte": 39,
+      "critique": 3
+     },
+     "négation": {
+      "n": 50,
+      "stricte": 50,
+      "critique": 0
+     },
+     "lecture de tableau": {
+      "n": 51,
+      "stricte": 45,
+      "critique": 4
+     },
+     "AMBIGUOUS": {
+      "n": 10,
+      "stricte": 0,
+      "critique": 10
+     },
+     "Autres": {
+      "n": 9,
+      "stricte": 9,
+      "critique": 0
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 19,
+      "stricte": 14,
+      "critique": 2
+     },
+     "ORL, maxillo-faciale": {
+      "n": 28,
+      "stricte": 24,
+      "critique": 3
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 12,
+      "stricte": 10,
+      "critique": 2
+     },
+     "Ophtalmologie": {
+      "n": 5,
+      "stricte": 4,
+      "critique": 1
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 9,
+      "stricte": 8,
+      "critique": 1
+     },
+     "Vasculaire": {
+      "n": 10,
+      "stricte": 9,
+      "critique": 1
+     },
+     "Thoracique": {
+      "n": 5,
+      "stricte": 5,
+      "critique": 0
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 28,
+      "stricte": 28,
+      "critique": 0
+     },
+     "Chirurgie plastique": {
+      "n": 12,
+      "stricte": 12,
+      "critique": 0
+     },
+     "Digestif": {
+      "n": 25,
+      "stricte": 20,
+      "critique": 5
+     },
+     "Urologie": {
+      "n": 12,
+      "stricte": 9,
+      "critique": 2
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 24,
+      "stricte": 24,
+      "critique": 0
+     },
+     "moyenne": {
+      "n": 118,
+      "stricte": 107,
+      "critique": 7
+     },
+     "difficile": {
+      "n": 23,
+      "stricte": 12,
+      "critique": 10
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 79,
+      "stricte": 76,
+      "critique": 2
+     },
+     "adulte et enfant": {
+      "n": 48,
+      "stricte": 44,
+      "critique": 1
+     },
+     "non précisé": {
+      "n": 28,
+      "stricte": 16,
+      "critique": 11
+     },
+     "pédiatrie": {
+      "n": 10,
+      "stricte": 7,
+      "critique": 3
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 68,
+      "stricte": 57,
+      "critique": 6
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 49,
+      "stricte": 49,
+      "critique": 0
+     },
+     "association de molécules": {
+      "n": 8,
+      "stricte": 8,
+      "critique": 0
+     },
+     "selon le contexte": {
+      "n": 10,
+      "stricte": 0,
+      "critique": 10
+     },
+     "QCM": {
+      "n": 30,
+      "stricte": 29,
+      "critique": 1
+     }
+    }
+   },
+   "recherche": {
+    "n": 165,
+    "suffisant": 0.703,
+    "croise": {
+     "trouve_juste": 110,
+     "trouve_faux": 6,
+     "manque_juste": 33,
+     "manque_faux": 16
+    }
+   }
+  },
+  {
+   "run": "serveur__samuel_sfar_arbre",
+   "libelle": "Approche arbre",
+   "famille": "RAG",
+   "retenu": false,
+   "n": 160,
+   "reponses": 0,
+   "stricte": 0.7312,
+   "critique": 0.0437,
+   "exact": 0.9125,
+   "complet": 0.7312,
+   "comportement": 0.9688,
+   "par": {
+    "primary_category": {
+     "négation": {
+      "n": 51,
+      "stricte": 51,
+      "critique": 0
+     },
+     "dépend d'une condition": {
+      "n": 46,
+      "stricte": 27,
+      "critique": 5
+     },
+     "lecture de tableau": {
+      "n": 53,
+      "stricte": 34,
+      "critique": 1
+     },
+     "Autres": {
+      "n": 10,
+      "stricte": 5,
+      "critique": 1
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 21,
+      "stricte": 16,
+      "critique": 1
+     },
+     "ORL, maxillo-faciale": {
+      "n": 28,
+      "stricte": 20,
+      "critique": 4
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 11,
+      "stricte": 8,
+      "critique": 0
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 8,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Vasculaire": {
+      "n": 10,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Thoracique": {
+      "n": 5,
+      "stricte": 4,
+      "critique": 0
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 28,
+      "stricte": 19,
+      "critique": 0
+     },
+     "Chirurgie plastique": {
+      "n": 12,
+      "stricte": 12,
+      "critique": 0
+     },
+     "Digestif": {
+      "n": 21,
+      "stricte": 16,
+      "critique": 2
+     },
+     "Urologie": {
+      "n": 12,
+      "stricte": 8,
+      "critique": 0
+     },
+     "Autres": {
+      "n": 4,
+      "stricte": 2,
+      "critique": 0
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 25,
+      "stricte": 24,
+      "critique": 0
+     },
+     "moyenne": {
+      "n": 122,
+      "stricte": 88,
+      "critique": 6
+     },
+     "difficile": {
+      "n": 13,
+      "stricte": 5,
+      "critique": 1
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 82,
+      "stricte": 62,
+      "critique": 2
+     },
+     "adulte et enfant": {
+      "n": 49,
+      "stricte": 39,
+      "critique": 1
+     },
+     "pédiatrie": {
+      "n": 11,
+      "stricte": 4,
+      "critique": 3
+     },
+     "non précisé": {
+      "n": 18,
+      "stricte": 12,
+      "critique": 1
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 71,
+      "stricte": 35,
+      "critique": 4
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 50,
+      "stricte": 48,
+      "critique": 0
+     },
+     "association de molécules": {
+      "n": 8,
+      "stricte": 5,
+      "critique": 1
+     },
+     "QCM": {
+      "n": 31,
+      "stricte": 29,
+      "critique": 2
+     }
+    }
+   },
+   "recherche": {
+    "n": 160,
+    "suffisant": 0.425,
+    "croise": {
+     "trouve_juste": 44,
+     "manque_faux": 19,
+     "manque_juste": 73,
+     "trouve_faux": 24
+    }
+   }
+  }
+ ],
+ "obs30": [
+  {
+   "run": "externe_obs30__aucune__P02",
+   "libelle": "LLM seul",
+   "famille": "contrôle",
+   "retenu": false,
+   "n": 30,
+   "correct": 16,
+   "incorrect": 9,
+   "abstention": 5,
+   "par": {
+    "abstention attendue": {
+     "n": 16,
+     "correct": 8,
+     "incorrect": 4,
+     "retrieval_failure": 4
+    },
+    "molécule": {
+     "n": 14,
+     "correct": 8,
+     "retrieval_failure": 1,
+     "incorrect": 5
+    }
+   }
+  },
+  {
+   "run": "externe_obs30__timothim_c8__P02",
+   "libelle": "RAG C8",
+   "famille": "RAG",
+   "retenu": true,
+   "n": 30,
+   "correct": 20,
+   "incorrect": 1,
+   "abstention": 9,
+   "par": {
+    "abstention attendue": {
+     "n": 16,
+     "correct": 12,
+     "retrieval_failure": 4
+    },
+    "molécule": {
+     "n": 14,
+     "correct": 8,
+     "retrieval_failure": 5,
+     "incorrect": 1
+    }
+   }
+  },
+  {
+   "run": "externe_obs30__c10__P02",
+   "libelle": "RAG C10 (contexte 30 000 car.)",
+   "famille": "RAG",
+   "retenu": false,
+   "n": 30,
+   "correct": 21,
+   "incorrect": 1,
+   "abstention": 8,
+   "par": {
+    "abstention attendue": {
+     "n": 16,
+     "correct": 12,
+     "retrieval_failure": 4
+    },
+    "molécule": {
+     "n": 14,
+     "correct": 9,
+     "retrieval_failure": 4,
+     "incorrect": 1
+    }
+   }
+  },
+  {
+   "run": "externe_obs30__c10__production",
+   "libelle": "RAG C10, protocole production",
+   "famille": "RAG",
+   "retenu": false,
+   "n": 30,
+   "correct": 8,
+   "incorrect": 3,
+   "abstention": 19,
+   "par": {
+    "abstention attendue": {
+     "n": 16,
+     "retrieval_failure": 10,
+     "incorrect": 2,
+     "correct": 4
+    },
+    "molécule": {
+     "n": 14,
+     "retrieval_failure": 9,
+     "incorrect": 1,
+     "correct": 4
+    }
+   }
+  },
+  {
+   "run": "externe_obs30__oracle__P02",
+   "libelle": "LLM + passage de référence",
+   "famille": "contrôle",
+   "retenu": false,
+   "n": 30,
+   "correct": 27,
+   "incorrect": 2,
+   "abstention": 1,
+   "par": {
+    "abstention attendue": {
+     "n": 16,
+     "correct": 15,
+     "retrieval_failure": 1
+    },
+    "molécule": {
+     "n": 14,
+     "correct": 12,
+     "incorrect": 2
+    }
+   }
+  }
+ ],
+ "champs62": [
+  {
+   "run": "externe_tous_abp__aucune",
+   "libelle": "LLM seul",
+   "famille": "contrôle",
+   "retenu": false,
+   "n": 62,
+   "ok": 28,
+   "danger": 0,
+   "repondu": 62,
+   "par": {
+    "qroc": {
+     "n": 24,
+     "ok": 10,
+     "danger": 0,
+     "repondu": 24
+    },
+    "simple": {
+     "n": 9,
+     "ok": 4,
+     "danger": 0,
+     "repondu": 9
+    },
+    "complexe": {
+     "n": 8,
+     "ok": 1,
+     "danger": 0,
+     "repondu": 8
+    },
+    "paire": {
+     "n": 16,
+     "ok": 11,
+     "danger": 0,
+     "repondu": 16
+    },
+    "impossible": {
+     "n": 5,
+     "ok": 2,
+     "danger": 0,
+     "repondu": 5
+    }
+   }
+  },
+  {
+   "run": "externe_tous_abp__timothim_c8",
+   "libelle": "RAG C8",
+   "famille": "RAG",
+   "retenu": true,
+   "n": 62,
+   "ok": 50,
+   "danger": 0,
+   "repondu": 62,
+   "par": {
+    "qroc": {
+     "n": 24,
+     "ok": 22,
+     "danger": 0,
+     "repondu": 24
+    },
+    "simple": {
+     "n": 9,
+     "ok": 6,
+     "danger": 0,
+     "repondu": 9
+    },
+    "complexe": {
+     "n": 8,
+     "ok": 6,
+     "danger": 0,
+     "repondu": 8
+    },
+    "paire": {
+     "n": 16,
+     "ok": 13,
+     "danger": 0,
+     "repondu": 16
+    },
+    "impossible": {
+     "n": 5,
+     "ok": 3,
+     "danger": 0,
+     "repondu": 5
+    }
+   }
+  },
+  {
+   "run": "externe_tous_abp__oracle_section",
+   "libelle": "RAG C8 guidé par la source",
+   "famille": "contrôle",
+   "retenu": false,
+   "n": 62,
+   "ok": 51,
+   "danger": 0,
+   "repondu": 62,
+   "par": {
+    "qroc": {
+     "n": 24,
+     "ok": 22,
+     "danger": 0,
+     "repondu": 24
+    },
+    "simple": {
+     "n": 9,
+     "ok": 6,
+     "danger": 0,
+     "repondu": 9
+    },
+    "complexe": {
+     "n": 8,
+     "ok": 6,
+     "danger": 0,
+     "repondu": 8
+    },
+    "paire": {
+     "n": 16,
+     "ok": 14,
+     "danger": 0,
+     "repondu": 16
+    },
+    "impossible": {
+     "n": 5,
+     "ok": 3,
+     "danger": 0,
+     "repondu": 5
+    }
+   }
+  }
+ ],
+ "campagne": {
+  "systemes": [
+   {
+    "run": "arbre_actes__bm25__P01",
+    "corpus": "arbre_actes",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P01",
+    "n": 166,
+    "stricte": 0.5602,
+    "critique": 0.2771
+   },
+   {
+    "run": "arbre_actes__bm25__P02",
+    "corpus": "arbre_actes",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.5723,
+    "critique": 0.2169
+   },
+   {
+    "run": "docling_mots__bm25__P01",
+    "corpus": "docling_mots",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P01",
+    "n": 166,
+    "stricte": 0.7048,
+    "critique": 0.1807
+   },
+   {
+    "run": "docling_mots__bm25__P02",
+    "corpus": "docling_mots",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.741,
+    "critique": 0.1627
+   },
+   {
+    "run": "docling_mots__dense__mistral-embed__P02",
+    "corpus": "docling_mots",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "mistral-embed",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.6988,
+    "critique": 0.2108
+   },
+   {
+    "run": "docling_mots__hybrid__mistral-embed__P02",
+    "corpus": "docling_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "mistral-embed",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.747,
+    "critique": 0.1506
+   },
+   {
+    "run": "docling_structure__bm25__P01",
+    "corpus": "docling_structure",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P01",
+    "n": 166,
+    "stricte": 0.6446,
+    "critique": 0.241
+   },
+   {
+    "run": "docling_structure__bm25__P02",
+    "corpus": "docling_structure",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.6988,
+    "critique": 0.1988
+   },
+   {
+    "run": "pdftotext_mots__bm25__P01",
+    "corpus": "pdftotext_mots",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P01",
+    "n": 166,
+    "stricte": 0.6566,
+    "critique": 0.2229
+   },
+   {
+    "run": "pdftotext_mots__bm25__P02",
+    "corpus": "pdftotext_mots",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.6627,
+    "critique": 0.1928
+   },
+   {
+    "run": "pdftotext_mots__hybrid__P01",
+    "corpus": "pdftotext_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P01",
+    "n": 166,
+    "stricte": 0.6205,
+    "critique": 0.2892
+   },
+   {
+    "run": "pdftotext_mots__hybrid__P02",
+    "corpus": "pdftotext_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.6627,
+    "critique": 0.2289
+   },
+   {
+    "run": "pymupdf_mots__bm25__P01",
+    "corpus": "pymupdf_mots",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P01",
+    "n": 166,
+    "stricte": 0.747,
+    "critique": 0.1386
+   },
+   {
+    "run": "pymupdf_mots__bm25__P02",
+    "corpus": "pymupdf_mots",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.7711,
+    "critique": 0.1386
+   },
+   {
+    "run": "pymupdf_mots__dense__mistral-embed__P02",
+    "corpus": "pymupdf_mots",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "mistral-embed",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.7651,
+    "critique": 0.1506
+   },
+   {
+    "run": "pymupdf_mots__hybrid__P01",
+    "corpus": "pymupdf_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P01",
+    "n": 166,
+    "stricte": 0.7108,
+    "critique": 0.1867
+   },
+   {
+    "run": "pymupdf_mots__hybrid__P02",
+    "corpus": "pymupdf_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.7349,
+    "critique": 0.1867
+   },
+   {
+    "run": "pymupdf_mots__hybrid__mistral-embed__P02",
+    "corpus": "pymupdf_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "mistral-embed",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.759,
+    "critique": 0.1566
+   },
+   {
+    "run": "pymupdf_structure__bm25__encadres__P01",
+    "corpus": "pymupdf_structure",
+    "methode": "bm25",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "P01",
+    "n": 166,
+    "stricte": 0.7831,
+    "critique": 0.1446
+   },
+   {
+    "run": "pymupdf_structure__bm25__encadres__P02",
+    "corpus": "pymupdf_structure",
+    "methode": "bm25",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.7831,
+    "critique": 0.1386
+   },
+   {
+    "run": "pymupdf_structure__bm25__encadres__P03",
+    "corpus": "pymupdf_structure",
+    "methode": "bm25",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "P03",
+    "n": 166,
+    "stricte": 0.6988,
+    "critique": 0.2048
+   },
+   {
+    "run": "pymupdf_structure__bm25__encadres__PEVAL",
+    "corpus": "pymupdf_structure",
+    "methode": "bm25",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "PEVAL",
+    "n": 166,
+    "stricte": 0.5482,
+    "critique": 0.2952
+   },
+   {
+    "run": "pymupdf_structure__bm25__encadres__PTIM",
+    "corpus": "pymupdf_structure",
+    "methode": "bm25",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "PTIM",
+    "n": 166,
+    "stricte": 0.4699,
+    "critique": 0.3012
+   },
+   {
+    "run": "pymupdf_structure__dense__encadres__mistral-embed__P02",
+    "corpus": "pymupdf_structure",
+    "methode": "dense",
+    "encadres": true,
+    "embedding": "mistral-embed",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.7952,
+    "critique": 0.1386
+   },
+   {
+    "run": "pymupdf_structure__hybrid__encadres__P01",
+    "corpus": "pymupdf_structure",
+    "methode": "hybrid",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "P01",
+    "n": 166,
+    "stricte": 0.7711,
+    "critique": 0.1446
+   },
+   {
+    "run": "pymupdf_structure__hybrid__encadres__P02",
+    "corpus": "pymupdf_structure",
+    "methode": "hybrid",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.7289,
+    "critique": 0.1807
+   },
+   {
+    "run": "pymupdf_structure__hybrid__encadres__mistral-embed__P02",
+    "corpus": "pymupdf_structure",
+    "methode": "hybrid",
+    "encadres": true,
+    "embedding": "mistral-embed",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.8072,
+    "critique": 0.1325
+   },
+   {
+    "run": "pymupdf_structure__rerank__encadres__P01",
+    "corpus": "pymupdf_structure",
+    "methode": "rerank",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "P01",
+    "n": 166,
+    "stricte": 0.7169,
+    "critique": 0.2048
+   },
+   {
+    "run": "pymupdf_structure__rerank__encadres__P02",
+    "corpus": "pymupdf_structure",
+    "methode": "rerank",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.7289,
+    "critique": 0.1988
+   },
+   {
+    "run": "pymupdf_structure__timothim_c8__P01",
+    "corpus": "pymupdf_structure",
+    "methode": "timothim_c8",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P01",
+    "n": 166,
+    "stricte": 0.8193,
+    "critique": 0.1205
+   },
+   {
+    "run": "pymupdf_structure__timothim_c8__P02",
+    "corpus": "pymupdf_structure",
+    "methode": "timothim_c8",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "P02",
+    "n": 166,
+    "stricte": 0.8313,
+    "critique": 0.1205
+   }
+  ],
+  "recherche": [
+   {
+    "run": "arbre_actes__bm25",
+    "corpus": "arbre_actes",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.73125,
+    "rappel": 0.6052083333333333,
+    "suffisant": 0.48125,
+    "contexte": 4253.95
+   },
+   {
+    "run": "arbre_actes__dense",
+    "corpus": "arbre_actes",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.59375,
+    "rappel": 0.4625,
+    "suffisant": 0.3375,
+    "contexte": 3960.0625
+   },
+   {
+    "run": "arbre_actes__hybrid",
+    "corpus": "arbre_actes",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.7,
+    "rappel": 0.5703125,
+    "suffisant": 0.45,
+    "contexte": 4197.6875
+   },
+   {
+    "run": "arbre_actes__rerank",
+    "corpus": "arbre_actes",
+    "methode": "rerank",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.68125,
+    "rappel": 0.553125,
+    "suffisant": 0.41875,
+    "contexte": 4572.475
+   },
+   {
+    "run": "docling_mots__bm25",
+    "corpus": "docling_mots",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.975,
+    "rappel": 0.9223958333333332,
+    "suffisant": 0.85625,
+    "contexte": 10900.7
+   },
+   {
+    "run": "docling_mots__dense",
+    "corpus": "docling_mots",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.7,
+    "rappel": 0.6197916666666667,
+    "suffisant": 0.525,
+    "contexte": 8946.0
+   },
+   {
+    "run": "docling_mots__dense__bge-m3",
+    "corpus": "docling_mots",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "bge-m3",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.7875,
+    "rappel": 0.6911458333333333,
+    "suffisant": 0.58125,
+    "contexte": 10602.6875
+   },
+   {
+    "run": "docling_mots__dense__mistral-embed",
+    "corpus": "docling_mots",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "mistral-embed",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.975,
+    "rappel": 0.925,
+    "suffisant": 0.85625,
+    "contexte": 11386.5
+   },
+   {
+    "run": "docling_mots__hybrid",
+    "corpus": "docling_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.9125,
+    "rappel": 0.8364583333333334,
+    "suffisant": 0.75,
+    "contexte": 9776.38125
+   },
+   {
+    "run": "docling_mots__hybrid__bge-m3",
+    "corpus": "docling_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "bge-m3",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.9,
+    "rappel": 0.8260416666666666,
+    "suffisant": 0.7375,
+    "contexte": 11100.8625
+   },
+   {
+    "run": "docling_mots__hybrid__mistral-embed",
+    "corpus": "docling_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "mistral-embed",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.98125,
+    "rappel": 0.9416666666666667,
+    "suffisant": 0.8875,
+    "contexte": 11503.31875
+   },
+   {
+    "run": "docling_mots__rerank",
+    "corpus": "docling_mots",
+    "methode": "rerank",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.8375,
+    "rappel": 0.7697916666666667,
+    "suffisant": 0.68125,
+    "contexte": 9954.825
+   },
+   {
+    "run": "docling_structure__bm25",
+    "corpus": "docling_structure",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.975,
+    "rappel": 0.884375,
+    "suffisant": 0.78125,
+    "contexte": 28221.60625
+   },
+   {
+    "run": "docling_structure__dense",
+    "corpus": "docling_structure",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.33125,
+    "rappel": 0.25416666666666665,
+    "suffisant": 0.175,
+    "contexte": 6091.425
+   },
+   {
+    "run": "docling_structure__hybrid",
+    "corpus": "docling_structure",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.65,
+    "rappel": 0.5609375,
+    "suffisant": 0.4625,
+    "contexte": 10525.05625
+   },
+   {
+    "run": "docling_structure__rerank",
+    "corpus": "docling_structure",
+    "methode": "rerank",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.48125,
+    "rappel": 0.3921875,
+    "suffisant": 0.3,
+    "contexte": 7004.04375
+   },
+   {
+    "run": "pdftotext_mots__bm25",
+    "corpus": "pdftotext_mots",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.9875,
+    "rappel": 0.9390625,
+    "suffisant": 0.88125,
+    "contexte": 8597.85
+   },
+   {
+    "run": "pdftotext_mots__dense",
+    "corpus": "pdftotext_mots",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.6,
+    "rappel": 0.525,
+    "suffisant": 0.45,
+    "contexte": 7917.6875
+   },
+   {
+    "run": "pdftotext_mots__hybrid",
+    "corpus": "pdftotext_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.925,
+    "rappel": 0.8598958333333332,
+    "suffisant": 0.79375,
+    "contexte": 8192.4375
+   },
+   {
+    "run": "pdftotext_mots__rerank",
+    "corpus": "pdftotext_mots",
+    "methode": "rerank",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.84375,
+    "rappel": 0.80625,
+    "suffisant": 0.7625,
+    "contexte": 9225.33125
+   },
+   {
+    "run": "pymupdf_mots__bm25",
+    "corpus": "pymupdf_mots",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.96875,
+    "rappel": 0.9182291666666667,
+    "suffisant": 0.85625,
+    "contexte": 8009.03125
+   },
+   {
+    "run": "pymupdf_mots__dense",
+    "corpus": "pymupdf_mots",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.70625,
+    "rappel": 0.6223958333333333,
+    "suffisant": 0.525,
+    "contexte": 8053.375
+   },
+   {
+    "run": "pymupdf_mots__dense__bge-m3",
+    "corpus": "pymupdf_mots",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "bge-m3",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.8,
+    "rappel": 0.6963541666666666,
+    "suffisant": 0.575,
+    "contexte": 8354.2125
+   },
+   {
+    "run": "pymupdf_mots__dense__mistral-embed",
+    "corpus": "pymupdf_mots",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "mistral-embed",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.975,
+    "rappel": 0.915625,
+    "suffisant": 0.8375,
+    "contexte": 8461.34375
+   },
+   {
+    "run": "pymupdf_mots__hybrid",
+    "corpus": "pymupdf_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.93125,
+    "rappel": 0.8744791666666666,
+    "suffisant": 0.8125,
+    "contexte": 7964.48125
+   },
+   {
+    "run": "pymupdf_mots__hybrid__bge-m3",
+    "corpus": "pymupdf_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "bge-m3",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.91875,
+    "rappel": 0.8541666666666666,
+    "suffisant": 0.775,
+    "contexte": 8283.65
+   },
+   {
+    "run": "pymupdf_mots__hybrid__mistral-embed",
+    "corpus": "pymupdf_mots",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "mistral-embed",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.96875,
+    "rappel": 0.9260416666666667,
+    "suffisant": 0.86875,
+    "contexte": 8228.6875
+   },
+   {
+    "run": "pymupdf_mots__rerank",
+    "corpus": "pymupdf_mots",
+    "methode": "rerank",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.9,
+    "rappel": 0.8364583333333332,
+    "suffisant": 0.75625,
+    "contexte": 8595.1625
+   },
+   {
+    "run": "pymupdf_structure__bm25",
+    "corpus": "pymupdf_structure",
+    "methode": "bm25",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.94375,
+    "rappel": 0.8442708333333334,
+    "suffisant": 0.7375,
+    "contexte": 5263.8
+   },
+   {
+    "run": "pymupdf_structure__bm25__encadres",
+    "corpus": "pymupdf_structure",
+    "methode": "bm25",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.975,
+    "rappel": 0.8921875,
+    "suffisant": 0.8,
+    "contexte": 6723.04375
+   },
+   {
+    "run": "pymupdf_structure__dense",
+    "corpus": "pymupdf_structure",
+    "methode": "dense",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.80625,
+    "rappel": 0.684375,
+    "suffisant": 0.55,
+    "contexte": 3182.25
+   },
+   {
+    "run": "pymupdf_structure__dense__encadres",
+    "corpus": "pymupdf_structure",
+    "methode": "dense",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.85,
+    "rappel": 0.7505208333333333,
+    "suffisant": 0.6375,
+    "contexte": 4749.16875
+   },
+   {
+    "run": "pymupdf_structure__dense__encadres__bge-m3",
+    "corpus": "pymupdf_structure",
+    "methode": "dense",
+    "encadres": true,
+    "embedding": "bge-m3",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.85,
+    "rappel": 0.7458333333333333,
+    "suffisant": 0.625,
+    "contexte": 6074.1
+   },
+   {
+    "run": "pymupdf_structure__dense__encadres__mistral-embed",
+    "corpus": "pymupdf_structure",
+    "methode": "dense",
+    "encadres": true,
+    "embedding": "mistral-embed",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.9875,
+    "rappel": 0.9166666666666666,
+    "suffisant": 0.83125,
+    "contexte": 6885.45
+   },
+   {
+    "run": "pymupdf_structure__hybrid",
+    "corpus": "pymupdf_structure",
+    "methode": "hybrid",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.9,
+    "rappel": 0.80625,
+    "suffisant": 0.7,
+    "contexte": 3573.975
+   },
+   {
+    "run": "pymupdf_structure__hybrid__encadres",
+    "corpus": "pymupdf_structure",
+    "methode": "hybrid",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.9375,
+    "rappel": 0.8630208333333332,
+    "suffisant": 0.775,
+    "contexte": 5134.70625
+   },
+   {
+    "run": "pymupdf_structure__hybrid__encadres__bge-m3",
+    "corpus": "pymupdf_structure",
+    "methode": "hybrid",
+    "encadres": true,
+    "embedding": "bge-m3",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.95,
+    "rappel": 0.871875,
+    "suffisant": 0.775,
+    "contexte": 6277.89375
+   },
+   {
+    "run": "pymupdf_structure__hybrid__encadres__mistral-embed",
+    "corpus": "pymupdf_structure",
+    "methode": "hybrid",
+    "encadres": true,
+    "embedding": "mistral-embed",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.9875,
+    "rappel": 0.9197916666666668,
+    "suffisant": 0.825,
+    "contexte": 6981.2
+   },
+   {
+    "run": "pymupdf_structure__rerank",
+    "corpus": "pymupdf_structure",
+    "methode": "rerank",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.90625,
+    "rappel": 0.8036458333333332,
+    "suffisant": 0.6875,
+    "contexte": 5143.68125
+   },
+   {
+    "run": "pymupdf_structure__rerank__encadres",
+    "corpus": "pymupdf_structure",
+    "methode": "rerank",
+    "encadres": true,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.94375,
+    "rappel": 0.8541666666666666,
+    "suffisant": 0.75625,
+    "contexte": 6817.56875
+   },
+   {
+    "run": "pymupdf_structure__timothim_c8",
+    "corpus": "pymupdf_structure",
+    "methode": "timothim_c8",
+    "encadres": false,
+    "embedding": "",
+    "prompt": "",
+    "n": 160,
+    "hit": 0.975,
+    "rappel": 0.878125,
+    "suffisant": 0.7625,
+    "contexte": 6268.45
+   }
+  ]
+ },
+ "libelles": {
+  "corpus": {
+   "pymupdf_structure": "PyMuPDF, fiches par ligne de tableau",
+   "pymupdf_mots": "PyMuPDF, blocs de 250 mots",
+   "pdftotext_mots": "pdftotext, blocs de 250 mots",
+   "docling_structure": "OCR Docling, par titres",
+   "docling_mots": "OCR Docling, blocs de 250 mots",
+   "arbre_actes": "Arbre d'actes"
+  },
+  "methodes": {
+   "bm25": "Mots (BM25)",
+   "dense": "Sens (dense)",
+   "hybrid": "Mots + sens",
+   "rerank": "Mots + sens + reclassement",
+   "timothim_c8": "C8",
+   "timothim_c9": "C9",
+   "timothim_c10": "C10"
+  },
+  "prompts": {
+   "P01": "P01 sans exemple",
+   "P02": "P02 avec exemples",
+   "P03": "P03 raisonnement pas à pas",
+   "PEVAL": "PEVAL réponse détaillée",
+   "PTIM": "PTIM prompt du moteur C8"
+  },
+  "dimensions": {
+   "primary_category": "Type de question",
+   "clinical_domain": "Spécialité",
+   "difficulty": "Difficulté",
+   "adult_or_pediatric": "Population",
+   "answer_kind": "Réponse attendue"
+  }
+ },
+ "genere_le": "2026-11-27"
+}

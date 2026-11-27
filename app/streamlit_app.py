@@ -1,0 +1,458 @@
+"""Comparaison des méthodes RAG sur la RFE SFAR Antibioprophylaxie V3.1 (Datathon SFAR 2026, groupe 2).
+
+Lancer depuis la racine du dépôt :
+    streamlit run app/streamlit_app.py
+
+Deux modes :
+- public : lit app/donnees_publiques.json (chiffres agrégés seulement) ;
+- local : si results/ et data/ sont présents (dans ce dépôt, ou dans le dossier indiqué par SFAR_RACINE), les chiffres
+  sont recalculés et un onglet permet de parcourir chaque question, la réponse de chaque méthode et les passages
+  retrouvés. Ce contenu est réservé au datathon : il n'est jamais publié.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+ICI = Path(__file__).resolve().parent
+sys.path.insert(0, str(ICI))
+import donnees as D  # noqa: E402
+import graphiques as G  # noqa: E402
+
+RACINE = Path(os.environ.get("SFAR_RACINE", ICI.parent)).resolve()
+LOCAL = (RACINE / "results" / "03_benchmark_valide_qwen").exists()
+
+st.set_page_config(page_title="RAG SFAR · comparaison des méthodes", page_icon="💊", layout="wide")
+
+
+@st.cache_data(show_spinner="Calcul des résultats…")
+def charger_agregats(racine: str, local: bool) -> dict:
+    if local:
+        return D.agreger(Path(racine))
+    return json.loads((ICI / "donnees_publiques.json").read_text(encoding="utf-8"))
+
+
+A = charger_agregats(str(RACINE), LOCAL)
+L = A["libelles"]
+
+
+def pct(x) -> str:
+    return "—" if x is None or pd.isna(x) else f"{x:.0%}".replace("%", " %")
+
+
+def tableau(df: pd.DataFrame, colonnes: dict, pourcent: list | None = None, hauteur: int | None = None) -> None:
+    d = df[list(colonnes)].copy()
+    for c in pourcent or []:
+        d[c] = d[c].astype(float) * 100
+    cfg = {c: st.column_config.NumberColumn(lab, format="%.0f %%") if c in (pourcent or []) else lab
+           for c, lab in colonnes.items()}
+    st.dataframe(d, column_config=cfg, hide_index=True, width="stretch", height=hauteur or "auto")
+
+
+def montrer(ch) -> None:
+    """Affiche un graphique Altair à sa hauteur propre, avec son propre style (sans le thème Streamlit)."""
+    h = ch.to_dict().get("height")
+    st.altair_chart(ch, width="stretch", height=(h + 90) if isinstance(h, int) else "content", theme=None)
+
+
+# ----------------------------------------------------------------------------- en-tête et glossaire
+
+st.title("RAG sur la RFE SFAR Antibioprophylaxie : comparaison des méthodes")
+st.caption("Groupe 2 · RAG sur les guidelines de la SFAR · Datathon SFAR 2026 · "
+           + ("mode local : résultats complets lus dans `results/`" if LOCAL else
+              f"chiffres agrégés du {A.get('genere_le', '')} ; les questions et réponses ne sont pas publiées"))
+
+with st.sidebar:
+    st.header("Lexique")
+    st.markdown(
+        "**RFE** : recommandation formalisée d'experts. Ici, la RFE SFAR/SPILF Antibioprophylaxie V3.1, "
+        "un PDF de 122 pages fait surtout de tableaux (une ligne par acte chirurgical).\n\n"
+        "**RAG** : le système retrouve les passages de la RFE utiles à la question, puis le LLM répond à partir "
+        "de ces seuls passages.\n\n"
+        "**C8** : méthode de recherche retenue (mots, sens et reclassement, avec vérification que chaque élément "
+        "clinique de la question est couvert). Numérotée dans une série C0 à C10.\n\n"
+        "**P02** : prompt court avec des règles de réponse et cinq exemples.\n\n"
+        "**LLM seul** : le même LLM, sans aucun passage. **Passages de référence** : on donne au LLM le passage "
+        "attendu ; c'est la borne haute de la recherche.\n\n"
+        "**Réussite stricte** : réponse exacte, complète, au comportement adapté et sans erreur critique, "
+        "selon un LLM juge (mistral-medium). **Erreur critique** : erreur dangereuse pour le patient.")
+    st.divider()
+    st.markdown("[Code sur GitHub](https://github.com/akramRedjdal/rag-sfar-abp)")
+
+onglets = ["Vue d'ensemble", "Benchmark validé (200)", "30 cas réels", "62 questions chiffrées",
+           "Choix des composants (171)"]
+if LOCAL:
+    onglets.append("Parcourir les questions")
+tabs = st.tabs(onglets)
+
+
+def ligne(liste: list, run_contient: str) -> dict | None:
+    return next((l for l in liste if run_contient in l["run"]), None)
+
+
+# ----------------------------------------------------------------------------- 1. vue d'ensemble
+
+with tabs[0]:
+    st.subheader("Le RAG double presque la part de bonnes réponses du LLM")
+    st.markdown("Même LLM (Qwen 3.8-27B), même prompt P02 ; seule change l'information donnée au LLM.")
+    b = {k: ligne(A["bench200"], k) for k in ("aucune", "timothim_c8", "oracle")}
+    o = {k: ligne(A["obs30"], k) for k in ("aucune", "timothim_c8", "oracle")}
+    c = {k: ligne(A["champs62"], k) for k in ("aucune", "timothim_c8", "oracle_section")}
+    tx = lambda l, num, den="n": (l[num] / l[den]) if l else None  # noqa: E731
+    vue = pd.DataFrame([
+        {"Jeu de questions": "Benchmark validé (200 questions)", "Mesure": "réussite stricte (juge LLM)",
+         "LLM seul": b["aucune"] and b["aucune"]["stricte"], "RAG C8": b["timothim_c8"] and b["timothim_c8"]["stricte"],
+         "Passages de référence": b["oracle"] and b["oracle"]["stricte"]},
+        {"Jeu de questions": "Benchmark validé (200 questions)", "Mesure": "erreurs critiques (juge LLM)",
+         "LLM seul": b["aucune"] and b["aucune"]["critique"], "RAG C8": b["timothim_c8"] and b["timothim_c8"]["critique"],
+         "Passages de référence": b["oracle"] and b["oracle"]["critique"]},
+        {"Jeu de questions": "30 cas cliniques réels", "Mesure": "bonnes décisions (sans LLM)",
+         "LLM seul": tx(o["aucune"], "correct"), "RAG C8": tx(o["timothim_c8"], "correct"),
+         "Passages de référence": tx(o["oracle"], "correct")},
+        {"Jeu de questions": "62 questions chiffrées", "Mesure": "réponses justes (sans LLM)",
+         "LLM seul": tx(c["aucune"], "ok"), "RAG C8": tx(c["timothim_c8"], "ok"),
+         "Passages de référence": tx(c["oracle_section"], "ok")},
+    ])
+    tableau(vue, {"Jeu de questions": "Jeu de questions", "Mesure": "Mesure", "LLM seul": "LLM seul",
+                  "RAG C8": "RAG C8 (retenu)", "Passages de référence": "Passages de référence"},
+            pourcent=["LLM seul", "RAG C8", "Passages de référence"])
+    st.markdown(
+        "- Sur le benchmark, les erreurs dangereuses passent de "
+        f"{pct(b['aucune'] and b['aucune']['critique'])} sans RAG à {pct(b['timothim_c8'] and b['timothim_c8']['critique'])} avec RAG.\n"
+        "- Sur les 30 cas réels, le RAG ne se trompe presque jamais de molécule ; quand il échoue, il s'abstient, "
+        "faute d'avoir retrouvé l'acte (le clinicien n'emploie pas les mots du guide).\n"
+        "- Les passages de référence seuls font moins bien que le RAG sur le benchmark : sans les en-têtes du tableau "
+        "ni l'encadré allergie, le passage ne suffit pas au LLM.\n"
+        "- Pour les 62 questions chiffrées, il n'existe pas de passage de référence : la dernière colonne utilise "
+        "la recherche C8 guidée par l'emplacement de la réponse dans la RFE.")
+
+# ----------------------------------------------------------------------------- 2. benchmark validé
+
+with tabs[1]:
+    df = pd.DataFrame(A["bench200"])
+    st.subheader("Benchmark validé : 200 questions relues par des médecins")
+    st.markdown("193 questions évaluées (dont 29 reformulations), notées par un LLM juge selon la grille commune "
+                "de l'équipe. Qwen 3.8-27B, prompt P02.")
+    col1, col2 = st.columns(2)
+    with col1:
+        montrer(G.barres(df, "stricte", "Réussite stricte",
+                         infos=[alt.Tooltip("n:Q", title="Questions jugées")]))
+    with col2:
+        montrer(G.barres(df, "critique", "Réponses avec erreur critique", domaine=(0, 0.5),
+                                 infos=[alt.Tooltip("n:Q", title="Questions jugées")]))
+    tableau(df, {"libelle": "Méthode", "n": "Jugées", "stricte": "Réussite stricte", "exact": "Exacte",
+                 "complet": "Complète", "comportement": "Comportement adapté", "critique": "Erreur critique"},
+            pourcent=["stricte", "exact", "complet", "comportement", "critique"])
+
+    st.subheader("Selon le type de question")
+    dim = st.segmented_control("Regrouper par", list(L["dimensions"]), format_func=L["dimensions"].get,
+                               default="primary_category", key="dim200")
+    lignes = [{"libelle": l["libelle"], "groupe": g, "n": v["n"], "stricte": v["stricte"] / v["n"]}
+              for l in A["bench200"] for g, v in l["par"].get(dim or "primary_category", {}).items()]
+    if lignes:
+        cd = pd.DataFrame(lignes)
+        ordre_y = df.sort_values("stricte", ascending=False)["libelle"].tolist()
+        montrer(G.carte(cd, "groupe", "libelle", "stricte", "Réussite stricte", n="n", ordre_y=ordre_y))
+        st.caption("Les groupes de moins de 5 questions sont regroupés dans « Autres ».")
+
+    st.subheader("Retrouver le bon passage ne suffit pas pour bien répondre")
+    st.markdown("Pour chaque question, le juge vérifie si les passages envoyés au LLM contiennent toute la preuve "
+                "attendue, puis si la réponse est juste. Les quatre cas ci-dessous comptent des questions.")
+    rag = [l for l in A["bench200"] if l.get("recherche") and "aucune" not in l["run"]]
+    if rag:
+        choix = st.radio("Méthode", [l["libelle"] for l in rag], horizontal=True, key="croise200")
+        l = next(x for x in rag if x["libelle"] == choix)
+        cr = l["recherche"]["croise"]
+        m = pd.DataFrame({"": ["Preuve complète dans le contexte", "Preuve incomplète ou absente"],
+                          "Réponse juste": [cr.get("trouve_juste", 0), cr.get("manque_juste", 0)],
+                          "Réponse fausse": [cr.get("trouve_faux", 0), cr.get("manque_faux", 0)]})
+        st.dataframe(m, hide_index=True, width="content")
+        st.caption("Une réponse juste sans preuve complète vient souvent d'un passage voisin qui suffit, ou des "
+                   "connaissances du LLM ; une réponse fausse malgré la preuve est une erreur de lecture du LLM.")
+
+# ----------------------------------------------------------------------------- 3. 30 cas réels
+
+with tabs[2]:
+    st.subheader("30 cas cliniques réels, notés sans LLM")
+    st.markdown("Cas écrits par un anesthésiste à partir d'observations de consultation. Chaque réponse est "
+                "comparée directement à la décision attendue (molécule ou absence d'antibioprophylaxie). "
+                "Une abstention signifie que le système dit ne pas trouver l'information.")
+    df = pd.DataFrame(A["obs30"])
+    if not df.empty:
+        df["juste"], df["faux"] = df["correct"], df["incorrect"]
+        montrer(G.empile(df))
+        df["taux"] = df["correct"] / df["n"]
+        tableau(df, {"libelle": "Méthode", "n": "Cas", "correct": "Bonnes décisions", "incorrect": "Mauvaises décisions",
+                     "abstention": "Abstentions", "taux": "Taux de bonnes décisions"}, pourcent=["taux"])
+        st.subheader("Selon la décision attendue")
+        lignes = [{"Méthode": l["libelle"], "Décision attendue": g, "Cas": v["n"], "Justes": v.get("correct", 0),
+                   "Fausses": v.get("incorrect", 0), "Abstentions": v.get("retrieval_failure", 0)}
+                  for l in A["obs30"] for g, v in l["par"].items()]
+        st.dataframe(pd.DataFrame(lignes), hide_index=True, width="stretch")
+        st.caption("Un cas représente 3 points : les écarts de un ou deux cas ne sont pas significatifs.")
+
+# ----------------------------------------------------------------------------- 4. 62 questions chiffrées
+
+with tabs[3]:
+    st.subheader("62 questions à réponses chiffrées, notées sans LLM")
+    st.markdown("Doses, délais, durées, molécules : le LLM remplit des champs, comparés aux valeurs acceptées. "
+                "Une réponse est dangereuse si elle donne une valeur listée comme dangereuse.")
+    df = pd.DataFrame(A["champs62"])
+    if not df.empty:
+        df["taux"] = df["ok"] / df["n"]
+        montrer(G.barres(df, "taux", "Réponses justes", infos=[alt.Tooltip("n:Q", title="Questions")]))
+        tableau(df, {"libelle": "Méthode", "n": "Questions", "ok": "Justes", "repondu": "Répondues",
+                     "danger": "Dangereuses", "taux": "Taux de réponses justes"}, pourcent=["taux"])
+        lignes = [{"libelle": l["libelle"], "groupe": g, "n": v["n"], "taux": v["ok"] / v["n"]}
+                  for l in A["champs62"] for g, v in l["par"].items()]
+        st.subheader("Selon le type de question")
+        montrer(G.carte(pd.DataFrame(lignes), "groupe", "libelle", "taux", "Réponses justes", n="n"))
+
+# ----------------------------------------------------------------------------- 5. composants
+
+with tabs[4]:
+    st.subheader("Choix des composants, un par un")
+    st.markdown("Campagne du 26/11 sur le benchmark historique (166 questions évaluées), avec le LLM mistral-small : "
+                "on change la lecture du PDF, le découpage, la recherche ou le prompt, le reste étant identique.")
+    sy = pd.DataFrame(A["campagne"]["systemes"])
+    re_ = pd.DataFrame(A["campagne"]["recherche"])
+
+    def nom_lisible(r) -> str:
+        s = f"{L['corpus'].get(r['corpus'], r['corpus'])} · {L['methodes'].get(r['methode'], r['methode'])}"
+        if r.get("embedding"):
+            s += f" ({r['embedding']})"
+        if r.get("encadres"):
+            s += " + encadrés"
+        return s
+
+    if not sy.empty:
+        sy["systeme"] = sy.apply(nom_lisible, axis=1)
+        sy["retenu"] = (sy["corpus"] == "pymupdf_structure") & (sy["methode"] == "timothim_c8")
+        sy["prompt_lisible"] = sy["prompt"].map(L["prompts"])
+        prompts = [p for p in L["prompts"] if p in set(sy["prompt"])]
+        p = st.segmented_control("Prompt", prompts, format_func=L["prompts"].get, default="P02", key="prompt_camp")
+        d = sy[sy["prompt"] == (p or "P02")]
+        montrer(G.barres(d, "stricte", "Réussite stricte", etiquette="systeme",
+                                 infos=[alt.Tooltip("critique:Q", title="Erreurs critiques", format=".0%")]))
+
+        st.subheader("Les prompts courts font mieux")
+        complets = sy.groupby("systeme")["prompt"].nunique()
+        refs = complets[complets == complets.max()].index.tolist()
+        if refs:
+            ref = st.selectbox("Système", refs, key="sys_prompts")
+            dp = sy[sy["systeme"] == ref].copy()
+            dp["retenu"] = dp["prompt"] == "P02"
+            montrer(G.barres(dp, "stricte", "Réussite stricte", etiquette="prompt_lisible"))
+
+    if not re_.empty and not sy.empty:
+        st.subheader("La méthode qui retrouve le plus de passages n'est pas celle qui répond le mieux")
+        st.markdown("Chaque point est un système (prompt P02) : en abscisse, la part des questions dont les passages "
+                    "retrouvés contiennent toute la preuve ; en ordonnée, la réussite stricte de la réponse.")
+        cle = ["corpus", "methode", "embedding", "encadres"]
+        j = sy[sy["prompt"] == "P02"].merge(re_[cle + ["suffisant", "contexte"]], on=cle, how="inner")
+        if not j.empty:
+            montrer(G.nuage(j, "suffisant", "stricte", "Preuve complète retrouvée", "Réussite stricte",
+                                    infos=[alt.Tooltip("systeme:N", title="Système"),
+                                           alt.Tooltip("contexte:Q", title="Contexte (caractères)", format=",.0f")]))
+            st.caption("pdftotext mélange les colonnes des tableaux : il retrouve beaucoup de preuves, "
+                       "mais le LLM les lit mal.")
+        re_["systeme"] = re_.apply(nom_lisible, axis=1)
+        with st.expander(f"Toutes les méthodes de recherche ({len(re_)}), évaluées sans LLM"):
+            tableau(re_.sort_values("suffisant", ascending=False),
+                    {"systeme": "Lecture du PDF · recherche", "suffisant": "Preuve complète", "rappel": "Rappel",
+                     "hit": "Au moins un bon passage", "contexte": "Contexte (caractères)"},
+                    pourcent=["suffisant", "rappel", "hit"])
+
+    b171 = pd.DataFrame(A["bench171"])
+    if not b171.empty:
+        st.subheader("RAG C8 et approche arbre, avec Qwen 3.8-27B")
+        st.markdown("Même benchmark historique, LLM Qwen. L'approche arbre parcourt un arbre d'actes chirurgicaux "
+                    "au lieu de chercher dans le texte.")
+        montrer(G.barres(b171, "stricte", "Réussite stricte",
+                                 infos=[alt.Tooltip("critique:Q", title="Erreurs critiques", format=".0%"),
+                                        alt.Tooltip("n:Q", title="Questions jugées")]))
+
+# ----------------------------------------------------------------------------- 6. parcourir (local seulement)
+
+VERDICT = {"juste": "✅ juste", "faux": "❌ faux", "critique": "⛔ critique", "abstention": "⚪ abstention",
+           "absent": "· sans réponse"}
+
+
+def verdict_juge(dec: dict | None) -> str:
+    if not dec:
+        return "absent"
+    if D.strict(dec):
+        return "juste"
+    return "critique" if dec["critical_error"]["present"] else "faux"
+
+
+def passages(pred: dict | None, max_n: int = 12) -> None:
+    ctx = (pred or {}).get("retrieved_contexts") or []
+    if not ctx:
+        st.caption("Aucun passage (LLM seul, ou passages non enregistrés).")
+        return
+    for c in ctx[:max_n]:
+        with st.expander(f"Passage {c.get('rank')} · {c.get('chunk_id', '')}"):
+            st.markdown(c.get("text", ""))
+
+
+def bloc_juge(dec: dict) -> None:
+    lab = {"correctness": "Exactitude", "completeness": "Complétude", "behavior": "Comportement"}
+    for k, t in lab.items():
+        st.markdown(f"*{t}* ({dec[k]['score']}) : {dec[k].get('justification', '')}")
+    ce = dec["critical_error"]
+    st.markdown(f"*Erreur critique* ({'oui' if ce['present'] else 'non'}) : {ce.get('justification', '')}")
+
+
+def parcourir() -> None:
+    R = RACINE / "results"
+    jeux = {"Benchmark validé (200)": "bench200", "Benchmark historique (171)": "bench171",
+            "30 cas réels": "obs30", "62 questions chiffrées": "champs62"}
+    jeu = jeux[st.segmented_control("Jeu de questions", list(jeux), default="Benchmark validé (200)", key="jeu")
+               or "Benchmark validé (200)"]
+    cat = {"bench200": D.BENCH200, "bench171": D.BENCH171, "obs30": D.OBS30, "champs62": D.CHAMPS62}[jeu]
+    runs = {lib: D.run_dir(R, camp, run) for camp, run, lib, *_ in cat}
+    if jeu == "bench171":  # ajouter les systèmes de la campagne de comparaison
+        for s in A["campagne"]["systemes"]:
+            runs[f"mistral-small · {s['run']}"] = R / D.CAMPAGNE / s["run"]
+    defaut = [lib for camp, run, lib, _, ret in sorted(cat, key=lambda x: not x[4]) if (R / camp / run).exists()]
+    choisis = st.multiselect("Méthodes à comparer", list(runs), default=defaut, key=f"runs_{jeu}")
+    if not choisis:
+        st.info("Choisis au moins une méthode.")
+        return
+
+    # --- table des questions
+    lignes, details = [], {}
+    if jeu in ("bench200", "bench171"):
+        cas = {}
+        for lib in choisis:
+            for qid, c in D.charger_cas(runs[lib]).items():
+                cas.setdefault(qid, c)
+        for qid, c in sorted(cas.items()):
+            cls = D.classification(c)
+            l = {"id": qid, "question": c.get("question", ""), "spécialité": D.valeur_dimension(cls, "clinical_domain"),
+                 "type": D.valeur_dimension(cls, "primary_category")}
+            for lib in choisis:
+                l[lib] = VERDICT[verdict_juge(D.charger_jugements(runs[lib]).get(qid))]
+            lignes.append(l)
+            details[qid] = c
+    elif jeu == "obs30":
+        ref = {r["question_id"]: r for r in D._jsonl(RACINE / "data/benchmark/externe/observations_abp.jsonl")}
+        ids = sorted(set().union(*[D.charger_eval_obs(runs[lib]).keys() for lib in choisis]))
+        for qid in ids:
+            r = ref.get(qid, {})
+            q = (r.get("proposed") or {}).get("question") or (r.get("legacy") or {}).get("question", "")
+            l = {"id": qid, "question": q}
+            for lib in choisis:
+                v = D.charger_eval_obs(runs[lib]).get(qid, {}).get("verdict")
+                l[lib] = VERDICT[{"correct": "juste", "incorrect": "faux", "retrieval_failure": "abstention"}.get(v, "absent")]
+            lignes.append(l)
+            details[qid] = r
+    else:
+        ref = {r["id"]: r for r in D._jsonl(RACINE / "data/benchmark/externe/tous_abp.jsonl")}
+        for qid, r in ref.items():
+            l = {"id": qid, "question": r.get("texte", ""), "type": r.get("niveau", "")}
+            for lib in choisis:
+                s = D.charger_score_champs(runs[lib]).get(qid)
+                l[lib] = VERDICT["absent" if not s else "critique" if s["danger"] else "juste" if s["ok"] else "faux"]
+            lignes.append(l)
+            details[qid] = r
+
+    tq = pd.DataFrame(lignes)
+    if tq.empty:
+        st.info("Aucune question trouvée pour ces méthodes.")
+        return
+    autres = [c for c in tq.columns if c not in choisis + ["id", "question"]]
+    tq = tq[["id"] + choisis + autres + ["question"]]
+    f1, f2, f3 = st.columns([2, 1, 1])
+    texte = f1.text_input("Rechercher dans les questions", key=f"txt_{jeu}")
+    diverg = f2.toggle("Seulement les désaccords entre méthodes", key=f"div_{jeu}")
+    echec = f3.toggle(f"Seulement les échecs de « {choisis[0]} »", key=f"ech_{jeu}")
+    if texte:
+        tq = tq[tq["question"].str.contains(texte, case=False, na=False) | tq["id"].str.contains(texte, case=False)]
+    if diverg and len(choisis) > 1:
+        tq = tq[tq[choisis].nunique(axis=1) > 1]
+    if echec:
+        tq = tq[~tq[choisis[0]].isin([VERDICT["juste"]])]
+    st.caption(f"{len(tq)} questions · clique sur une ligne pour voir le détail")
+    ev = st.dataframe(tq, hide_index=True, width="stretch", height=360, on_select="rerun",
+                      selection_mode="single-row", key=f"table_{jeu}",
+                      column_config={"question": st.column_config.TextColumn("question", width="large"),
+                                     **{c: st.column_config.TextColumn(c, width="small") for c in choisis}})
+    sel = ((ev or {}).get("selection") or {}).get("rows") or []
+    if not sel:
+        return
+    qid = tq.iloc[sel[0]]["id"]
+    det = details[qid]
+    st.divider()
+
+    # --- détail d'une question
+    if jeu in ("bench200", "bench171"):
+        st.markdown(f"#### {qid} · {det.get('question', '')}")
+        refd = det.get("reference") or {}
+        st.markdown(f"**Réponse attendue** : {refd.get('short_answer', '')}")
+        if refd.get("narrative_fr"):
+            st.caption(refd["narrative_fr"])
+        with st.expander("Preuves attendues dans la RFE"):
+            for e in det.get("evidence") or []:
+                frag = " ".join(f.get("text", "") for f in (e.get("exact_fragments") or []))
+                st.markdown(f"*Page {e.get('pdf_page')}* · {frag}")
+    elif jeu == "obs30":
+        q = (det.get("proposed") or {}).get("question") or (det.get("legacy") or {}).get("question", "")
+        st.markdown(f"#### {qid} · {q}")
+        refd = det.get("reference_answer") or {}
+        st.markdown(f"**Décision attendue** : {refd.get('short_answer', '')}")
+        if refd.get("narrative_fr"):
+            st.caption(refd["narrative_fr"])
+    else:
+        st.markdown(f"#### {qid} · {det.get('texte', '')}")
+        st.markdown("**Valeurs acceptées** : " + " ; ".join(
+            f"{c.get('question', k)} : {', '.join(map(str, c.get('accepte', [])))}" for k, c in det.get("champs", {}).items()))
+        if det.get("dangereux"):
+            st.caption(f"Valeurs dangereuses : {det['dangereux']}")
+
+    cols = st.columns(min(len(choisis), 3))
+    for i, lib in enumerate(choisis):
+        with cols[i % len(cols)]:
+            d = runs[lib]
+            st.markdown(f"##### {lib}")
+            st.markdown(tq.loc[tq["id"] == qid, lib].iloc[0])
+            pred = D.charger_predictions(d).get(qid)
+            rep = D.charger_reponses(d).get(qid, {})
+            if jeu == "champs62":
+                p = rep.get("pred") or {}
+                st.json(p.get("champs") or {}, expanded=True)
+                if p.get("justification"):
+                    st.caption(p["justification"])
+                corpus = D.charger_corpus(R / "04_validation_externe" / "externe_obs30__timothim_c8__P02")
+                for cid in rep.get("chunk_ids", [])[:12]:
+                    with st.expander(cid):
+                        st.markdown(corpus.get(cid, {}).get("text", "(texte non disponible)"))
+                continue
+            st.markdown((pred or {}).get("answer") or rep.get("answer") or "*(pas de réponse)*")
+            dec = D.charger_jugements(d).get(qid)
+            if dec:
+                with st.expander("Avis du juge"):
+                    bloc_juge(dec)
+            rc = D.charger_recherche(d).get(qid)
+            if rc:
+                st.caption(f"Preuve complète dans le contexte : {'oui' if rc.get('sufficient_provided') == 'True' else 'non'}"
+                           f" · premier bon passage au rang {rc.get('first_hit_rank') or '—'}")
+            if jeu == "obs30" and qid in D.charger_eval_obs(d):
+                st.caption(D.charger_eval_obs(d)[qid].get("detail", ""))
+            with st.expander("Passages envoyés au LLM"):
+                passages(pred)
+
+
+if LOCAL:
+    with tabs[5]:
+        st.subheader("Parcourir les questions et les réponses")
+        st.warning("Contenu réservé au datathon (questions, réponses, extraits de la RFE) : visible en local "
+                   "seulement, jamais publié.", icon="🔒")
+        parcourir()

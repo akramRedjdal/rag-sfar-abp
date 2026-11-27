@@ -133,6 +133,7 @@ Dans `systemes/` et `recherche/`, le nom indique la lecture du PDF et le découp
 | `results/` | `RESULTATS.md` (résumé publié) ; chaque expérience y écrit son dossier : configuration utilisée (`config.yaml`), réponses (`reponses.jsonl`), verdicts du juge |
 | `scripts/` | notation sans LLM, rangement des résultats, génération du résumé |
 | `notebooks/` | démarrage sur le serveur LibreDataHub, étapes de la lecture du PDF |
+| `app/` | application Streamlit de comparaison des méthodes (voir « Application de comparaison ») |
 | `external/` | sous-modules git vers les dépôts du moteur C8, de l'approche arbre et de l'évaluateur commun, fixés sur les commits utilisés (`external/README.md`) |
 
 ## Données
@@ -200,6 +201,31 @@ fichier :
 ```bash
 read -s MISTRAL_API_KEY && export MISTRAL_API_KEY
 ```
+
+## Application de comparaison
+
+`app/` contient une application Streamlit qui compare les méthodes : un onglet par jeu de questions (benchmark validé,
+30 cas réels, 62 questions chiffrées), un onglet pour le choix des composants, avec des tableaux et des graphiques
+par méthode, par type de question et par spécialité.
+
+```bash
+pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+Elle fonctionne en deux modes :
+
+- public : elle lit `app/donnees_publiques.json`, qui ne contient que des chiffres agrégés (taux et effectifs par
+  méthode et par groupe de questions ; les groupes de moins de 5 questions sont regroupés). C'est la version publiée ;
+- local : si `results/` et `data/` sont présents, dans ce dépôt ou dans le dossier indiqué par `SFAR_RACINE`, les
+  chiffres sont recalculés et un onglet de plus permet de parcourir chaque question, la réponse de chaque méthode,
+  l'avis du juge et les passages envoyés au LLM. Ce contenu reste sur la machine.
+
+Après de nouvelles expériences, `python3 app/construire_donnees.py` (ou `--racine <dossier>` si les résultats sont
+ailleurs) met à jour le fichier des chiffres agrégés.
+
+Pour la publier sur Streamlit Community Cloud : nouveau déploiement depuis ce dépôt, branche `main`, fichier
+`app/streamlit_app.py`. Les dépendances sont lues dans `app/requirements.txt`.
 
 ## Limites
 
