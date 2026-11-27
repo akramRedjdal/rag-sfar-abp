@@ -162,7 +162,12 @@ with st.sidebar:
             "- **P02** (retenu) : règles de réponse et cinq exemples tirés du benchmark historique.\n"
             "- **P03** : raisonnement pas à pas avant la réponse.\n"
             "- **PEVAL** : réponse détaillée au format de l'évaluateur commun.\n"
-            "- **PTIM** : prompt fourni avec le moteur C8.\n\n"
+            "- **PTIM** : prompt clinique fourni avec le moteur C8. Il est deux fois plus long que P01 "
+            "(environ 2 300 caractères de consignes contre 1 100) et très directif : il impose une réponse en "
+            "quatre rubriques (synthèse, posologie et délais, cas particuliers, niveau de preuve), demande "
+            "d'écrire « non précisé dans les extraits » pour chaque rubrique vide, et de demander une précision "
+            "dès qu'un paramètre clinique manque. Les réponses deviennent longues et s'écartent de la question "
+            "posée : 47 % de réussite stricte, contre 78 % pour P02 sur le même système.\n\n"
             "Les prompts courts (P01, P02) font mieux que le raisonnement pas à pas ou la réponse détaillée.")
 
     with st.expander("Les conditions de comparaison"):
