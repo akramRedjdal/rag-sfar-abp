@@ -1,0 +1,3 @@
+nom: serveur__samuel_sfar_arbre
+systeme: sfar-arbre
+generation: {fournisseur: ldh, modele: load-balanced/qwen3.8-27b, paralleles: 2}

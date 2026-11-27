@@ -1,0 +1,12 @@
+nom: pymupdf_structure__hybrid__encadres__P02
+corpus: pymupdf_structure
+recherche:
+  methode: hybrid
+  k: 6
+  encadres: true
+generation:
+  fournisseur: mistral
+  modele: mistral-small-latest
+  temperature: 0
+  paralleles: 4
+  prompt: P02

@@ -1,0 +1,6 @@
+nom: docling_structure__bm25
+corpus: docling_structure
+recherche:
+  methode: bm25
+  k: 6
+  encadres: false

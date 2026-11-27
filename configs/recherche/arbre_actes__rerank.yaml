@@ -1,0 +1,6 @@
+nom: arbre_actes__rerank
+corpus: arbre_actes
+recherche:
+  methode: rerank
+  k: 6
+  encadres: false

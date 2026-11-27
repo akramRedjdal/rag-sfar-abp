@@ -1,0 +1,12 @@
+nom: pymupdf_structure__bm25__encadres__PTIM
+corpus: pymupdf_structure
+recherche:
+  methode: bm25
+  k: 6
+  encadres: true
+generation:
+  fournisseur: mistral
+  modele: mistral-small-latest
+  temperature: 0
+  paralleles: 4
+  prompt: PTIM

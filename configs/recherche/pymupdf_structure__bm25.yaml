@@ -1,0 +1,6 @@
+nom: pymupdf_structure__bm25
+corpus: pymupdf_structure
+recherche:
+  methode: bm25
+  k: 6
+  encadres: false

@@ -1,0 +1,7 @@
+nom: pymupdf_structure__dense__encadres__bge-m3
+corpus: pymupdf_structure
+recherche:
+  methode: dense
+  k: 6
+  encadres: true
+  embedding: bge-m3

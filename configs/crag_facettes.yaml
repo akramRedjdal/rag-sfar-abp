@@ -1,0 +1,63 @@
+# Facettes cliniques du CRAG (recherche C8 de timothim) — FICHIER À RELIRE ET ÉDITER EN ÉQUIPE
+#
+# Une facette = une dimension clinique qui, si elle apparaît dans la question, DOIT être documentée
+# dans les extraits envoyés au LLM. Pour chaque facette détectée, le CRAG :
+#   (1) lance la `sous_requete` en BM25 et donne un bonus de classement aux passages trouvés (avant la fusion) ;
+#   (2) après la sélection, vérifie qu'au moins un extrait contient une des `preuves` ;
+#       sinon il relance la `sous_requete` et AJOUTE les meilleurs passages (secours).
+#
+# Champs :
+#   nom            identifiant court (sans espace)
+#   description    ce que la facette couvre, en clair
+#   declencheurs   expressions régulières cherchées dans la QUESTION (insensibles à la casse)
+#   sous_requete   texte de la recherche ciblée (mots du référentiel qui contiennent la réponse)
+#   preuves        expressions régulières cherchées dans les EXTRAITS pour dire « facette couverte »
+#   source_rfe     où se trouve l'information dans la RFE V3.1
+#   valide_par     qui a relu la facette (médecin / date) — vide = non relue
+#   active         false pour désactiver sans supprimer
+#
+# Valeurs initiales = règles de timothim (rag_sfar/retrieval/crag.py), recopiées à l'identique :
+# avec ce fichier inchangé, les résultats sont exactement ceux de la campagne du 26/11/2026.
+# Vérifier une modification : `sfar-rag facettes` (syntaxe + questions du benchmark qui déclenchent chaque facette).
+
+facettes:
+  - nom: blse
+    description: Colonisation / portage d'entérobactéries productrices de BLSE
+    declencheurs:
+      - '\b(?:e-?blse|blse|b[êe]ta-?lactamase\s+[àa]\s+spectre|ent[ée]robact[ée]ries?\s+r[ée]sistantes?)\b'
+    sous_requete: colonisation rectale portage E-BLSE BLSE antibioprophylaxie antibiothérapie carbapénème ertapénème R1.7 R1.2
+    preuves:
+      - '\b(?:blse|ertap[ée]n[èe]me|carbap[ée]n[èe]me|r1\.7|r1\.2\.[235])\b'
+    source_rfe: Champ 1, R1.7.1 à R1.7.3 (p. 33-36)
+    valide_par: 'clinicienne de l''équipe'
+    active: true
+
+  - nom: obesity
+    description: Patient obèse — adaptation de dose (céphalosporines jusqu'à IMC 50, clindamycine, amoxicilline-clavulanate)
+    declencheurs:
+      - '\b(?:ob[èe]s\w*|imc|poids\s*>\s*100|100\s*kg)\b'
+    sous_requete: patient obèse IMC adaptation dose posologie antibioprophylaxie R1.5 R1.6 céfazoline amoxicilline clindamycine
+    preuves:
+      - '\b(?:ob[èe]s\w*|imc|r1\.5|r1\.6)\b'
+    source_rfe: Champ 1, R1.5.1, R1.5.2, R1.6 (p. 25-33) ; rappels dans les tableaux
+    valide_par: 'clinicienne de l''équipe'
+    active: true
+
+
+
+  - nom: pediatric
+    description: Population pédiatrique / néonatale — posologies en mg/kg
+    declencheurs:
+      - '\b(?:p[ée]diatr\w*|enfant\w*|nourrisson\w*|n[ée]onatal\w*|(?<![\d.,])(?:0?[1-9]|1[0-4])\s*ans?(?:\s*(?:et\s*)?(?:0?[1-9]|1[01])\s*mois)?)\b'
+    sous_requete: pédiatrie enfant posologie mg/kg dose initiale antibioprophylaxie pédiatrique
+    preuves:
+      - '\b(?:mg/kg|p[ée]diatri\w*|enfant)\b'
+    source_rfe: Champ 3 (p. 91-122), tableau de synthèse des posologies p. 92
+    valide_par: 'clinicienne de l''équipe'
+    active: true
+
+# Pistes à discuter (non actives) — exemples de facettes absentes des règles d'origine :
+#  - allergie aux bêtalactamines (aujourd'hui gérée par le lien « encadré allergie » de la section, pas par le CRAG)
+#  - durée / prolongation postopératoire (R1.4)
+#  - délai d'administration / réinjection peropératoire (R1.1 à R1.3)
+#  - nouveau-né vs enfant (Champ 3, partie 9)

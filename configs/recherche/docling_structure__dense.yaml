@@ -1,0 +1,6 @@
+nom: docling_structure__dense
+corpus: docling_structure
+recherche:
+  methode: dense
+  k: 6
+  encadres: false

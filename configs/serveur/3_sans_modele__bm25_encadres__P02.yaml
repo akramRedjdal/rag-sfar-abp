@@ -1,0 +1,5 @@
+# ALTERNATIVE SANS AUCUN MODÈLE DE RECHERCHE : 78 % / 14 %. Instantanée (< 0,1 s/question), rien à télécharger.
+nom: serveur__bm25_encadres__P02
+corpus: pymupdf_structure
+recherche: {methode: bm25, k: 6, encadres: true}
+generation: {fournisseur: ldh, modele: "<modèle LDH, ex. Qwen>", prompt: P02, temperature: 0, paralleles: 4}

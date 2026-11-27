@@ -1,0 +1,6 @@
+nom: pdftotext_mots__dense
+corpus: pdftotext_mots
+recherche:
+  methode: dense
+  k: 6
+  encadres: false

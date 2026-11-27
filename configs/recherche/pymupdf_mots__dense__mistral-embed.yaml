@@ -1,0 +1,7 @@
+nom: pymupdf_mots__dense__mistral-embed
+corpus: pymupdf_mots
+recherche:
+  methode: dense
+  k: 6
+  encadres: false
+  embedding: mistral-embed

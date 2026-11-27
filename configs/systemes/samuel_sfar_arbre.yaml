@@ -1,0 +1,7 @@
+nom: samuel_sfar_arbre
+systeme: sfar-arbre
+generation:
+  fournisseur: mistral
+  modele: mistral-small-latest
+  temperature: 0
+  paralleles: 4

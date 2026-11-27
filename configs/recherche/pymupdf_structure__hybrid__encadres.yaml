@@ -1,0 +1,6 @@
+nom: pymupdf_structure__hybrid__encadres
+corpus: pymupdf_structure
+recherche:
+  methode: hybrid
+  k: 6
+  encadres: true

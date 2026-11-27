@@ -1,0 +1,7 @@
+nom: docling_mots__hybrid__mistral-embed
+corpus: docling_mots
+recherche:
+  methode: hybrid
+  k: 6
+  encadres: false
+  embedding: mistral-embed

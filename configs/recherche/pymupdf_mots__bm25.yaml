@@ -1,0 +1,6 @@
+nom: pymupdf_mots__bm25
+corpus: pymupdf_mots
+recherche:
+  methode: bm25
+  k: 6
+  encadres: false

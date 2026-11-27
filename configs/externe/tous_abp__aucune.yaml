@@ -1,0 +1,4 @@
+nom: externe_tous_abp__aucune
+corpus: pymupdf_structure
+recherche: {methode: aucune, k: 8}
+generation: {fournisseur: ldh, modele: "load-balanced/qwen3.8-27b", temperature: 0.5, paralleles: 3, max_tokens: 4000}

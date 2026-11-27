@@ -1,0 +1,6 @@
+nom: arbre_actes__bm25
+corpus: arbre_actes
+recherche:
+  methode: bm25
+  k: 6
+  encadres: false

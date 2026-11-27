@@ -1,0 +1,6 @@
+nom: pymupdf_structure__rerank__encadres
+corpus: pymupdf_structure
+recherche:
+  methode: rerank
+  k: 6
+  encadres: true

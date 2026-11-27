@@ -1,0 +1,7 @@
+nom: serveur_bench200__timothim_c10_crag__P02
+corpus: pymupdf_structure
+recherche:
+  methode: timothim_c10
+  k: 16
+  options: {use_crag_multihop: true, use_medical_lexicon: true}
+generation: {fournisseur: ldh, modele: "load-balanced/qwen3.8-27b", prompt: P02, temperature: 0.5, paralleles: 3, max_tokens: 4000}

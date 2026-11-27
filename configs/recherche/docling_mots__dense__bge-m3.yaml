@@ -1,0 +1,7 @@
+nom: docling_mots__dense__bge-m3
+corpus: docling_mots
+recherche:
+  methode: dense
+  k: 6
+  encadres: false
+  embedding: bge-m3

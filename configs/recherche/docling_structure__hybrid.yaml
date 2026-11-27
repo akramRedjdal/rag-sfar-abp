@@ -1,0 +1,6 @@
+nom: docling_structure__hybrid
+corpus: docling_structure
+recherche:
+  methode: hybrid
+  k: 6
+  encadres: false

@@ -1,0 +1,7 @@
+nom: pymupdf_mots__hybrid__bge-m3
+corpus: pymupdf_mots
+recherche:
+  methode: hybrid
+  k: 6
+  encadres: false
+  embedding: bge-m3

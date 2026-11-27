@@ -1,0 +1,6 @@
+nom: pymupdf_mots__dense
+corpus: pymupdf_mots
+recherche:
+  methode: dense
+  k: 6
+  encadres: false

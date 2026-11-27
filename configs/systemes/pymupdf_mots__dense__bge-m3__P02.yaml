@@ -1,0 +1,13 @@
+nom: pymupdf_mots__dense__bge-m3__P02
+corpus: pymupdf_mots
+recherche:
+  methode: dense
+  k: 6
+  encadres: false
+  embedding: bge-m3
+generation:
+  fournisseur: mistral
+  modele: mistral-small-latest
+  temperature: 0
+  paralleles: 4
+  prompt: P02

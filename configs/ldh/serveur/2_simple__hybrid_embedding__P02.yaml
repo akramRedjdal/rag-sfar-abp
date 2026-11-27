@@ -1,0 +1,7 @@
+# ALTERNATIVE SIMPLE, 2 points derrière : 81 % / 13 % (avec mistral-embed).
+# Recherche hybride (BM25 + dense, RRF) + encadrés allergie reliés. Nécessite un BON modèle d'embedding :
+# sur LDH, celui de la passerelle (ex. Gemma-embedding) via "api:ldh:<modèle>" ; avec e5-small, le dense est mauvais.
+nom: serveur__hybrid_embedding__P02
+corpus: pymupdf_structure
+recherche: {methode: hybrid, k: 6, encadres: true, embedding: "api:ldh:load-balanced/qwen3-embed"}
+generation: {fournisseur: ldh, modele: "load-balanced/qwen3.8-27b", prompt: P02, temperature: 0, paralleles: 4}

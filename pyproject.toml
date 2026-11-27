@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sfar-rag"
+version = "0.1.0"
+description = "RAG sur la RFE SFAR Antibioprophylaxie V3.1 : parsing, chunking, recherche, génération et évaluation comparables (Datathon SFAR 2026)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Groupe 2 · RAG sur les guidelines de la SFAR (Datathon SFAR 2026)" }]
+dependencies = [
+    # ours
+    "pymupdf>=1.24",
+    "pandas>=2.0",
+    "pyyaml>=6.0",
+    # moteur de recherche C8, installé depuis son dépôt d'origine à une version fixée (voir README)
+    "rag-sfar @ git+https://github.com/timothim/sfar-rag-datathon@88df9aff533bca36bd27ac3edcb9d5d8ac2592b2",
+]
+
+[project.optional-dependencies]
+dense = ["sentence-transformers>=3.0"]          # recherche dense + reranker (torch CPU suffit)
+ocr = ["docling>=2.0"]                          # parsing OCR (CPU, ~2 Go)
+dev = ["pytest>=8.0", "matplotlib>=3.8", "tabulate>=0.9"]
+
+[project.scripts]
+sfar-rag = "sfar_rag.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

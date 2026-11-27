@@ -1,0 +1,12 @@
+nom: pymupdf_mots__hybrid__P01
+corpus: pymupdf_mots
+recherche:
+  methode: hybrid
+  k: 6
+  encadres: false
+generation:
+  fournisseur: mistral
+  modele: mistral-small-latest
+  temperature: 0
+  paralleles: 4
+  prompt: P01

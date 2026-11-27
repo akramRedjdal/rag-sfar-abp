@@ -1,0 +1,6 @@
+nom: docling_mots__hybrid
+corpus: docling_mots
+recherche:
+  methode: hybrid
+  k: 6
+  encadres: false

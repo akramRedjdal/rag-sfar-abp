@@ -1,0 +1,12 @@
+nom: pymupdf_structure__timothim_c8__P01
+corpus: pymupdf_structure
+recherche:
+  methode: timothim_c8
+  k: 8
+  encadres: false
+generation:
+  fournisseur: mistral
+  modele: mistral-small-latest
+  temperature: 0
+  paralleles: 4
+  prompt: P01

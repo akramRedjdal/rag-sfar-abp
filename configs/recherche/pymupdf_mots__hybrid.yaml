@@ -1,0 +1,6 @@
+nom: pymupdf_mots__hybrid
+corpus: pymupdf_mots
+recherche:
+  methode: hybrid
+  k: 6
+  encadres: false

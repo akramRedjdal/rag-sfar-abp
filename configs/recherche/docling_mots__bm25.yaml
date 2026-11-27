@@ -1,0 +1,6 @@
+nom: docling_mots__bm25
+corpus: docling_mots
+recherche:
+  methode: bm25
+  k: 6
+  encadres: false

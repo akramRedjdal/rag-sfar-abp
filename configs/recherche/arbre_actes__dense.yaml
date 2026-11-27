@@ -1,0 +1,6 @@
+nom: arbre_actes__dense
+corpus: arbre_actes
+recherche:
+  methode: dense
+  k: 6
+  encadres: false

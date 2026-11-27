@@ -1,0 +1,6 @@
+nom: docling_mots__rerank
+corpus: docling_mots
+recherche:
+  methode: rerank
+  k: 6
+  encadres: false

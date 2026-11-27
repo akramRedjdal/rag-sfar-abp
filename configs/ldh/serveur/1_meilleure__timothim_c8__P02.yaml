@@ -1,0 +1,8 @@
+# MEILLEURE MÉTHODE mesurée (26/11/2026, juge commun v3 mistral-medium) : 83 % de réussite stricte, 12 % d'erreurs critiques.
+# PyMuPDF (V3.1) + blocs du manifest + chunker structure SFAR + recherche C8 de timothim
+# (BM25+ / n-grammes / dense e5 + DBSF/RRF + reranker + CRAG + encadrés) + prompt P02 (few-shot court).
+# Sur LDH : renseigner le modèle de génération (voir notebooks/00_demarrage_ldh.ipynb). ~11 s de recherche/question sur CPU.
+nom: serveur__timothim_c8__P02
+corpus: pymupdf_structure
+recherche: {methode: timothim_c8, k: 8}
+generation: {fournisseur: ldh, modele: "load-balanced/qwen3.8-27b", prompt: P02, temperature: 0, paralleles: 4, max_tokens: 6000}

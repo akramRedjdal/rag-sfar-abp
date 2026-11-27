@@ -1,0 +1,5 @@
+nom: pymupdf_structure__timothim_c8
+corpus: pymupdf_structure
+recherche:
+  methode: timothim_c8
+  k: 8

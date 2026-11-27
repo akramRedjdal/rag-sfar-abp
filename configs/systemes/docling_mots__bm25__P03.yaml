@@ -1,0 +1,12 @@
+nom: docling_mots__bm25__P03
+corpus: docling_mots
+recherche:
+  methode: bm25
+  k: 6
+  encadres: false
+generation:
+  fournisseur: mistral
+  modele: mistral-small-latest
+  temperature: 0
+  paralleles: 4
+  prompt: P03

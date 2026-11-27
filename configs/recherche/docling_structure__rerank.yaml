@@ -1,0 +1,6 @@
+nom: docling_structure__rerank
+corpus: docling_structure
+recherche:
+  methode: rerank
+  k: 6
+  encadres: false

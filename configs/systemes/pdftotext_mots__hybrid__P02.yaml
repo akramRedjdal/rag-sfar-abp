@@ -1,0 +1,12 @@
+nom: pdftotext_mots__hybrid__P02
+corpus: pdftotext_mots
+recherche:
+  methode: hybrid
+  k: 6
+  encadres: false
+generation:
+  fournisseur: mistral
+  modele: mistral-small-latest
+  temperature: 0
+  paralleles: 4
+  prompt: P02

@@ -1,0 +1,22 @@
+diff --git a/src/sfar_arbre/llm.py b/src/sfar_arbre/llm.py
+index 55652bd..9d32e5c 100644
+--- a/src/sfar_arbre/llm.py
++++ b/src/sfar_arbre/llm.py
+@@ -272,7 +272,7 @@ class ClientLLM:
+                     return json.loads(r.read().decode())
+             except urllib.error.HTTPError as e:
+                 msg = f"HTTP {e.code} sur {url} : {e.read().decode(errors='replace')[:500]}"
+-                if e.code == 400:
++                if e.code in (400, 422):  # 422 : Mistral refuse un paramètre inconnu
+                     raise _Erreur400(msg) from None
+                 derniere = (_Erreur500 if e.code >= 500 else ErreurLLM)(msg)
+                 if e.code < 500 and e.code != 429:
+@@ -299,7 +299,7 @@ class ClientLLM:
+             r = urllib.request.urlopen(req, timeout=self.timeout)
+         except urllib.error.HTTPError as e:
+             msg = f"HTTP {e.code} sur {url} : {e.read().decode(errors='replace')[:500]}"
+-            raise (_Erreur400 if e.code == 400 else _Erreur500 if e.code >= 500 else ErreurLLM)(msg) from None
++            raise (_Erreur400 if e.code in (400, 422) else _Erreur500 if e.code >= 500 else ErreurLLM)(msg) from None
+         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+             raise ErreurLLM(f"Serveur LLM injoignable ({url}) : {e}") from e
+ 

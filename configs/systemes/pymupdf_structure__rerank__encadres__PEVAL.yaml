@@ -1,0 +1,12 @@
+nom: pymupdf_structure__rerank__encadres__PEVAL
+corpus: pymupdf_structure
+recherche:
+  methode: rerank
+  k: 6
+  encadres: true
+generation:
+  fournisseur: mistral
+  modele: mistral-small-latest
+  temperature: 0
+  paralleles: 4
+  prompt: PEVAL

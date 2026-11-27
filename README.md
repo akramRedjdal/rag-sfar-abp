@@ -1,0 +1,213 @@
+# rag-sfar-abp
+
+Assistant de réponse aux questions d'antibioprophylaxie chirurgicale, fondé sur les recommandations de la Société
+française d'anesthésie et de réanimation (SFAR). Projet du groupe 2 du Datathon SFAR 2026.
+
+Ce dépôt compare, dans les mêmes conditions, plusieurs façons de construire un RAG sur cette recommandation, et mesure
+ce que le RAG apporte au LLM sur trois jeux de questions.
+
+## Le problème
+
+La SFAR publie des recommandations formalisées d'experts (RFE) sur l'antibioprophylaxie : quel antibiotique donner
+avant une chirurgie, à quelle dose, quand le réinjecter, que faire en cas d'allergie. La version utilisée ici est la
+V3.1 (PDF de 122 pages, essentiellement des tableaux : une ligne par type de chirurgie).
+
+Un modèle de langage (LLM) interrogé seul répond mal à ces questions : il ne connaît pas le texte exact de la RFE.
+Ce projet construit un système de type RAG (retrieval-augmented generation) : pour chaque question, il retrouve les
+passages pertinents de la RFE, puis demande au LLM de répondre uniquement à partir de ces passages, en les citant.
+
+## Ce que fait le système retenu
+
+1. Lecture du PDF avec PyMuPDF, qui reconstruit les tableaux.
+2. Découpage du guide en fiches : une fiche par ligne de tableau, avec les en-têtes de colonnes et l'encadré
+   « allergie » de la spécialité.
+3. Recherche des fiches utiles pour la question. La méthode retenue, appelée C8, combine une recherche par mots,
+   une recherche par sens et un modèle qui reclasse les meilleurs candidats. Elle vérifie aussi que chaque élément
+   clinique de la question (allergie, obésité, pédiatrie…) est couvert par au moins un passage.
+4. Génération de la réponse par le LLM avec un prompt court (appelé P02) : des règles de réponse et cinq exemples.
+
+Le nom C8 vient d'une série de configurations de recherche numérotées de C0 à C10, de la plus simple à la plus
+complète.
+
+## Ce qui vient d'autres dépôts
+
+Ce projet s'appuie sur le travail d'autres membres de l'équipe. Trois briques ne sont pas développées ici et leur code
+n'est pas recopié dans ce dépôt : elles s'installent depuis leur propre dépôt, à une version fixée (un commit précis).
+Les résultats restent ainsi reproductibles même si ces dépôts évoluent.
+
+| Brique | Rôle dans ce projet | Dépôt d'origine | Version utilisée |
+|---|---|---|---|
+| Moteur de recherche C8 (paquet `rag_sfar`) | recherche du système retenu, découpage « structure SFAR », recherche par mots (BM25) | [timothim/sfar-rag-datathon](https://github.com/timothim/sfar-rag-datathon) | `88df9af` |
+| Approche arbre (paquet `sfar_arbre`) | fiches d'actes issues d'un arbre de décision, comparées au système retenu | [SamuelAnsel/datathon-sfar-rag](https://github.com/SamuelAnsel/datathon-sfar-rag) | `7d46b77` |
+| Évaluateur commun et juge (paquet `sfar_evaluator`) | format commun des réponses et notation par un LLM, utilisés par toute l'équipe | [Chichou118/AlpaRagSfar](https://github.com/Chichou118/AlpaRagSfar), dossier `benchmark_evaluator` | `eabcefc` |
+
+Les exemples du prompt P02 sont tirés du benchmark historique
+[tomboulier/antibioprophylaxie-LLM-benchmark](https://github.com/tomboulier/antibioprophylaxie-LLM-benchmark).
+
+Ce dépôt apporte la lecture du PDF avec PyMuPDF et la reconstruction des tableaux, le découpage en une fiche par ligne
+de tableau, le branchement de la recherche C8 sur ces fiches, les prompts, les conditions de comparaison (LLM seul,
+passages de référence), la comparaison des composants un par un, la notation sans LLM des cas réels et des questions
+chiffrées, et l'analyse des erreurs. Le détail et les licences de chaque brique sont dans `ATTRIBUTION.md`.
+
+## Résultats
+
+Trois jeux de questions ont servi à l'évaluation :
+
+- un benchmark de 200 questions validées par des médecins, dont 29 reformulations (193 évaluées) ;
+- 30 cas cliniques réels écrits par un anesthésiste à partir d'observations de consultation ;
+- 62 questions à réponses chiffrées (doses, délais, molécules) écrites par le groupe benchmark du datathon.
+
+Comparaison sur ces trois jeux, avec le même LLM (Qwen 3.8-27B) et le même prompt :
+
+| Jeu de questions | LLM seul | Système RAG | LLM + passages de référence |
+|---|---|---|---|
+| Benchmark de 200 questions | 47 % | 91 % | 79 % |
+| 30 cas cliniques réels | 53 % | 67 % | 90 % |
+| 62 questions chiffrées | 45 % | 81 % | 82 % |
+
+Sur le benchmark de 200 questions, la part de réponses comportant une erreur dangereuse pour le patient passe de 43 %
+sans RAG à 4 % avec RAG. Sur les 30 cas réels, le LLM seul prend 9 mauvaises décisions, le système RAG une seule.
+
+Quand le système RAG échoue, c'est presque toujours parce qu'il ne retrouve pas l'acte chirurgical dans la RFE : le
+clinicien écrit « rhizarthrose » ou « FOGD » là où le guide parle de « chirurgie de la main » ou d'« endoscopie
+digestive haute ». Le système répond alors qu'il ne trouve pas l'information. Il n'a donné aucune mauvaise molécule
+sur les cas réels.
+
+La colonne « passages de référence » donne au LLM le passage de la RFE attendu pour chaque question. Sur le benchmark,
+elle fait moins bien que le système RAG : le passage seul, sans les en-têtes du tableau ni l'encadré allergie, ne
+suffit pas au LLM.
+
+Choix des composants, comparés un par un sur un benchmark de 171 questions avec le LLM mistral-small :
+
+- lecture du PDF : PyMuPDF (78 % de réussite) devant Docling (75 %) et pdftotext (67 %) ;
+- recherche : C8 est la meilleure de bout en bout (83 %). La méthode qui retrouve le plus de passages utiles
+  (pdftotext + recherche par mots, 88 %) donne les moins bonnes réponses (67 %), car son texte mélange les colonnes
+  des tableaux ;
+- prompt : les prompts courts (78 %) font mieux qu'un raisonnement pas à pas (70 %) ou qu'une réponse détaillée (47 %).
+
+Les réponses sont notées par un second LLM (mistral-medium) selon une grille commune au datathon : exactitude,
+complétude, comportement adapté, erreur critique. Une réponse est comptée réussie si elle remplit les quatre critères.
+Ce juge n'a pas été validé par des médecins. Pour les cas réels et les questions chiffrées, la notation est faite sans
+LLM, par comparaison directe avec la réponse attendue.
+
+Tous les chiffres, run par run : `results/RESULTATS.md`. Seul ce résumé est publié : les dossiers de résultats
+contiennent les questions et les réponses, qui ne sont pas distribuables.
+
+## Configurations
+
+Chaque résultat du tableau ci-dessus correspond à un fichier de `configs/`. Les noms suivent le schéma
+`<jeu de questions>__<méthode de recherche>__<prompt>`.
+
+| Jeu de questions | LLM seul | Système RAG (C8) | Passages de référence |
+|---|---|---|---|
+| Benchmark de 200 questions | `serveur/5_bench200__aucune__P02.yaml` | `serveur/3_bench200__timothim_c8__P02.yaml` | `serveur/5_bench200__oracle__P02.yaml` |
+| 30 cas cliniques réels | `externe/obs30__aucune__P02.yaml` | `externe/obs30__timothim_c8__P02.yaml` | `externe/obs30__oracle__P02.yaml` |
+| 62 questions chiffrées | `externe/tous_abp__aucune.yaml` | `externe/tous_abp__timothim_c8.yaml` | `externe/tous_abp__oracle_section.yaml` |
+
+Pour les 62 questions chiffrées, il n'existe pas de passage de référence : la colonne de droite utilise la recherche C8
+guidée par la localisation de la réponse dans la RFE (chapitre, recommandation).
+
+Autres configurations :
+
+| Fichier | Rôle |
+|---|---|
+| `serveur/1_meilleure__timothim_c8__P02.yaml` | système RAG avec Qwen sur le benchmark de 171 questions |
+| `serveur/4_bench200__timothim_c10_crag__P02.yaml`, `externe/obs30__timothim_c10__P02.yaml`, `externe/obs30__c10__production.yaml` | variante C10, testée et non retenue |
+| `systemes/*.yaml` | campagne de comparaison des composants (lecture du PDF × découpage × recherche × prompt), mistral-small |
+| `recherche/*.yaml` | évaluation de la recherche seule, sans LLM |
+| `crag_facettes.yaml` | règles de vérification des éléments cliniques (allergie, obésité, pédiatrie…), relues par une clinicienne |
+
+Dans `systemes/` et `recherche/`, le nom indique la lecture du PDF et le découpage (`pymupdf_structure`,
+`pymupdf_mots`, `pdftotext_mots`, `docling_mots`…), la méthode de recherche (`bm25`, `dense`, `hybrid`, `rerank`,
+`timothim_c8`) et le prompt (`P01` à `P03`, `PEVAL`, `PTIM`).
+
+## Organisation du dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `src/sfar_rag/` | code du projet : lecture du PDF, recherche, génération, export vers l'outil de notation, ligne de commande |
+| (pas de dossier) | le moteur de recherche C8 s'installe avec le projet, depuis son dépôt d'origine (voir « Ce qui vient d'autres dépôts ») |
+| `configs/` | une configuration par expérience, au format YAML |
+| `data/` | non publié : PDF de la RFE, fichiers dérivés et jeux de questions (voir « Données ») |
+| `results/` | `RESULTATS.md` (résumé publié) ; chaque expérience y écrit son dossier : configuration utilisée (`config.yaml`), réponses (`reponses.jsonl`), verdicts du juge |
+| `scripts/` | notation sans LLM, rangement des résultats, génération du résumé |
+| `notebooks/` | démarrage sur le serveur LibreDataHub, étapes de la lecture du PDF |
+| `external/` | instructions d'installation de l'évaluateur commun et de l'approche arbre, depuis leurs dépôts (`external/README.md`) |
+
+## Données
+
+Le PDF de la RFE et les jeux de questions sont réservés au datathon et ne sont pas dans ce dépôt. Pour rejouer les
+expériences, il faut les placer ainsi :
+
+| Fichier | Contenu |
+|---|---|
+| `data/rfe-3.1/source_integrale/guide_integral.pdf` | RFE SFAR Antibioprophylaxie V3.1 |
+| `data/rfe-3.1/manifest.json` | découpage du guide en blocs (pages, spécialité, population) |
+| `data/benchmark/questions_validated.jsonl` | benchmark de 200 questions validées |
+| `data/benchmark/questions_enriched_draft.jsonl` | benchmark historique enrichi (171 questions), source des exemples du prompt P02 |
+| `data/benchmark/externe/observations_abp.jsonl` et `observations_abp_regles.json` | 30 cas réels et leur grille de correction |
+| `data/benchmark/externe/tous_abp.jsonl` | 62 questions chiffrées |
+
+Les fichiers tirés du PDF (pages en texte, guide complet en texte, index de recherche) se recréent ensuite avec
+`sfar-rag donnees`.
+
+## Installation et utilisation
+
+Python 3.10 ou plus récent. Un processeur suffit, pas besoin de carte graphique.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -e ".[dense,dev]"     # installe aussi le moteur C8, à la version fixée
+```
+
+L'évaluateur commun (pour noter les réponses) et l'approche arbre sont facultatifs. Ils s'installent depuis leurs
+dépôts en suivant `external/README.md`.
+
+Sur le serveur LibreDataHub, suivre `notebooks/00_demarrage_ldh.ipynb`.
+
+Une expérience se décrit dans un fichier de configuration :
+
+```yaml
+nom: serveur_bench200__timothim_c8__P02
+corpus: pymupdf_structure
+recherche: {methode: timothim_c8, k: 8}
+generation: {fournisseur: ldh, modele: "load-balanced/qwen3.8-27b", prompt: P02, temperature: 0.5}
+```
+
+`recherche.methode` accepte notamment `bm25`, `dense`, `hybrid`, `timothim_c8` (le système retenu), `aucune` (LLM seul)
+et `oracle` (passages de référence).
+
+Commandes principales :
+
+```bash
+export SFAR_BENCH=data/benchmark/questions_validated.jsonl     # jeu de questions à utiliser
+
+sfar-rag recherche configs/recherche/<fichier>.yaml   # évalue la recherche seule, sans LLM
+sfar-rag lancer    configs/serveur/<fichier>.yaml     # génère les réponses
+sfar-rag juger     results/<expérience> --juge mistral:mistral-medium-latest   # note les réponses
+
+python3 scripts/eval_observations.py data/benchmark/externe/observations_abp.jsonl results/<expérience>/reponses.jsonl
+python3 scripts/resume_resultats.py                   # met à jour results/RESULTATS.md
+```
+
+Le juge et les LLM distants demandent une clé d'accès. Elle se saisit dans le terminal et n'est jamais écrite dans un
+fichier :
+
+```bash
+read -s MISTRAL_API_KEY && export MISTRAL_API_KEY
+```
+
+## Limites
+
+- Prototype de recherche, non destiné à la décision clinique. Le passage cité doit toujours être relu.
+- Le juge automatique n'est pas validé médicalement ; les écarts de moins de 3 à 5 points ne sont pas significatifs.
+- Les 30 cas réels sont peu nombreux : un cas représente 3 points.
+- Le PDF de la RFE et les jeux de questions sont réservés à l'usage du datathon.
+
+## Licence
+
+Code sous licence MIT (`LICENSE`). La licence ne couvre ni la RFE ni les jeux de questions, qui ne sont pas distribués.
+Les briques installées depuis d'autres dépôts gardent leur propre licence (`ATTRIBUTION.md`).
+
+Groupe 2 · RAG sur les guidelines de la SFAR, Datathon SFAR 2026.

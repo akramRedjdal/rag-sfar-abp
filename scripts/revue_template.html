@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revue médecins RAG</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#5d6676;--line:#e2e5ea;--ok:#1f7a3a;--ok-bg:#e6f4ea;
+--ko:#b42318;--ko-bg:#fdecea;--warn:#9a6700;--warn-bg:#fff4d6;--accent:#257de0;--accent-bg:#e8f1fc;--chip:#eef0f3;--mark:#fff1b8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171b;--card:#1e2127;--ink:#e8eaee;--muted:#a1a8b5;--line:#30343c;
+--ok:#5cc884;--ok-bg:#16301f;--ko:#ff8a80;--ko-bg:#3a1c1a;--warn:#f0c04a;--warn-bg:#3a2f12;--accent:#6aabf1;--accent-bg:#1a2a3f;--chip:#2a2e35;--mark:#4a3f10}}
+:root[data-theme="dark"]{--bg:#15171b;--card:#1e2127;--ink:#e8eaee;--muted:#a1a8b5;--line:#30343c;
+--ok:#5cc884;--ok-bg:#16301f;--ko:#ff8a80;--ko-bg:#3a1c1a;--warn:#f0c04a;--warn-bg:#3a2f12;--accent:#6aabf1;--accent-bg:#1a2a3f;--chip:#2a2e35;--mark:#4a3f10}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:1200px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar .in{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=search],button{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+main{max-width:1200px;margin:auto;padding:12px 16px 60px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0 16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:20px}.stat span{color:var(--muted);font-size:12px}
+details.q{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+details.q>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+details.q>summary::-webkit-details-marker{display:none}
+.qid{font-weight:700;min-width:46px}.qtext{flex:1}
+.badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.b{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.b.ok{background:var(--ok-bg);color:var(--ok)}.b.ko{background:var(--ko-bg);color:var(--ko)}.b.warn{background:var(--warn-bg);color:var(--warn)}
+.body{padding:0 14px 14px;border-top:1px solid var(--line)}
+h3{font-size:14px;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ref{background:var(--accent-bg);border-radius:10px;padding:10px 12px}
+.ref ul{margin:6px 0 0;padding-left:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.ans{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ans.ok{border-left:4px solid var(--ok)}.ans.ko{border-left:4px solid var(--ko)}
+.ans h4{margin:0 0 6px;font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ans .txt{white-space:pre-wrap}
+.just{color:var(--muted);font-size:13px;margin-top:6px}
+.facts{font-size:12px;margin-top:6px;color:var(--muted)}
+.ev,.ch{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}
+.ev pre,.ch .t{white-space:pre-wrap;margin:4px 0 0;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:260px;overflow:auto}
+.ch.hit{border-color:var(--ok);background:var(--ok-bg)}
+.ch summary{cursor:pointer}
+.ev.miss{border-color:var(--ko)}
+details.raw summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:6px}
+.review{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.review textarea{flex:1;min-width:240px;min-height:38px;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.note{color:var(--muted);font-size:12px}
+@media (max-width:600px){details.q>summary{flex-direction:column}.badges{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Revue médecins — RAG RFE Antibioprophylaxie V3.1</h1>
+  <div class="sub" id="meta"></div>
+</header>
+<div class="bar"><div class="in">
+  <select id="fShow"><option value="err">Erreurs seulement (au moins 1 système)</option><option value="err3">Ratées par tous les systèmes</option><option value="all">Toutes les questions</option></select>
+  <select id="fPipe"><option value="">Tous systèmes</option></select>
+  <select id="fCat"><option value="">Toutes catégories</option></select>
+  <select id="fOrig"><option value="">Toute origine</option><option value="retrieval">Aucun système n’a trouvé toutes les preuves</option><option value="generation">Au moins un système a toutes les preuves</option><option value="clarif">Clarification attendue</option></select>
+  <select id="fCrit"><option value="">Critique ou non</option><option value="1">Erreur critique</option></select>
+  <input type="search" id="fTxt" placeholder="Rechercher (acte, molécule, Qxx)…">
+  <button id="exp" class="primary">Exporter les avis (CSV)</button>
+  <span class="count" id="count"></span>
+</div></div>
+<main>
+  <div class="stats" id="stats"></div>
+  <p class="note">Chaque système a sa propre recherche : ouvrir « Extraits envoyés au LLM » sous chaque réponse.
+  Verdicts « juste / faux / critique » = LLM juge, <b>non validé médicalement</b> : votre avis est demandé. Les avis sont gardés dans ce navigateur ; « Exporter » les télécharge en CSV.</p>
+  <div id="list"></div>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PIPES = D.systemes.map(s => s.id), LAB = Object.fromEntries(D.systemes.map(s => [s.id, s.label]));
+const store = (() => { try { const k="revue_abp31"; const v = JSON.parse(localStorage.getItem(k)||"{}");
+  return {get:id=>v[id]||{}, set:(id,o)=>{v[id]=o; try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}, all:()=>v}; }
+  catch(e){ const v={}; return {get:id=>v[id]||{}, set:(id,o)=>{v[id]=o}, all:()=>v}; } })();
+
+const m = D.meta;
+document.getElementById("meta").textContent =
+  `Juge : ${m.juge||"?"} · ${D.systemes.length} systèmes · ${D.items.length} questions`;
+const st = document.getElementById("stats");
+D.systemes.forEach(s => { if (s.reussite == null) return;
+  st.insertAdjacentHTML("beforeend", `<div class="stat"><b>${(100*s.reussite).toFixed(1)} %</b><span>${esc(s.label)} — réussite stricte (juge)</span></div>`); });
+const nErr = D.items.filter(x => PIPES.some(p => x.pipelines[p] && x.pipelines[p].juste === false)).length;
+st.insertAdjacentHTML("beforeend", `<div class="stat"><b>${nErr}</b><span>questions avec au moins une erreur</span></div>`);
+
+
+PIPES.forEach(p => document.getElementById("fPipe").insertAdjacentHTML("beforeend", `<option value="${p}">${esc(LAB[p])}</option>`));
+const cats = [...new Set(D.items.map(x => x.categorie))].sort();
+cats.forEach(c => document.getElementById("fCat").insertAdjacentHTML("beforeend", `<option>${esc(c)}</option>`));
+
+function origin(x){ if (x.comportement === "ask_clarification") return "clarif"; return x.suffisant ? "generation" : "retrieval"; }
+function verdictBadge(v){ if (!v) return '<span class="b">—</span>';
+  if (v.juste === true) return '<span class="b ok">juste</span>';
+  if (v.juste === false) return `<span class="b ko">faux</span>${v.critique ? '<span class="b ko">critique</span>' : ""}`;
+  return '<span class="b">non jugé</span>'; }
+
+function card(x){
+  const sum = PIPES.map(p => `<span class="b ${x.pipelines[p]?.juste===true?"ok":x.pipelines[p]?.juste===false?"ko":""}" title="${LAB[p]}">${p} ${x.pipelines[p]?.juste===true?"✓":x.pipelines[p]?.juste===false?"✗":"·"}</span>`).join("");
+  const ori = {retrieval:'<span class="b warn">preuves jamais toutes trouvées</span>', generation:'<span class="b">preuves présentes</span>', clarif:'<span class="b warn">clarification attendue</span>'}[origin(x)];
+  const choix = Object.keys(x.choix).length ? "<ul>"+Object.entries(x.choix).map(([k,v])=>`<li><b>${k}.</b> ${esc(v)}${k===x.qcm_attendu?" <b>(attendu)</b>":""}</li>`).join("")+"</ul>" : "";
+  const faits = x.faits.length ? "<ul>"+x.faits.map(f=>`<li><b>${esc(f.id)}</b> ${esc(f.texte)}</li>`).join("")+"</ul>" : "";
+  const interd = x.interdites.length ? "<div class='note' style='margin-top:6px'><b>À ne pas affirmer :</b> "+x.interdites.map(esc).join(" · ")+"</div>" : "";
+  const manq = x.manquantes.length ? "<div class='note' style='margin-top:6px'><b>Informations à demander :</b> "+x.manquantes.map(esc).join(" · ")+"</div>" : "";
+  const covered = new Set(x.retrouves.flatMap(r => r.preuves));
+  const preuves = x.preuves.map(e => `<div class="ev ${covered.has(e.id)?"":"miss"}"><b>p. ${e.page}</b> — ${esc(e.section)} ${covered.has(e.id)?'<span class="b ok">retrouvée</span>':'<span class="b ko">non retrouvée</span>'}
+     ${e.lecture?`<div class="note">${esc(e.lecture)}</div>`:""}<pre>${esc(e.texte)}</pre></div>`).join("") || "<div class='note'>Pas de preuve annotée (question de clarification).</div>";
+  const ret = x.retrouves.map(r => { const c = D.chunks[r.cid] || {};
+     return `<details class="ch ${r.preuves.length?"hit":""}"><summary><b>[S${r.rang}]</b> ${esc(c.titre)} · ${esc(c.pages)} · <i>${esc(c.type)}</i> ${r.preuves.length?'<span class="b ok">contient une preuve attendue</span>':""}</summary><div class="t">${esc(c.texte)}</div></details>`; }).join("");
+  const ans = PIPES.map(p => { const v = x.pipelines[p]; if (!v) return "";
+     const facts = Object.keys(v.faits).length ? `<div class="facts">Faits : ${Object.entries(v.faits).map(([k,s])=>`${esc(k)} = ${esc(s)}`).join(" · ")}</div>` : "";
+     return `<div class="ans ${v.juste===true?"ok":v.juste===false?"ko":""}"><h4>${LAB[p]} ${verdictBadge(v)}</h4>
+       <div class="txt">${esc(v.reponse)}</div>
+       ${v.justification?`<div class="just"><b>Juge :</b> ${esc(v.justification)}</div>`:""}${facts}
+       ${v.brut?`<details class="raw"><summary>Voir la réponse complète (raisonnement)</summary><div class="txt" style="font-size:13px">${esc(v.brut)}</div></details>`:""}
+       <details class="raw"><summary>Extraits envoyés au LLM (${(v.contextes||[]).length}${v.suffisant===true?", toutes les preuves":v.suffisant===false?", preuves manquantes":""})</summary>
+       ${(v.contextes||[]).map((c,i)=>`<details class="ch ${c.preuve?"hit":""}"><summary>[S${i+1}] ${c.preuve?'<span class="b ok">preuve attendue</span>':""}</summary><div class="t">${esc(c.texte)}</div></details>`).join("")}</details></div>`; }).join("");
+  const rv = store.get(x.id);
+  const review = `<div class="review">
+     <select data-id="${x.id}" data-k="avis"><option value="">Avis médecin…</option>
+       ${["Juge correct","Juge trop sévère","Juge trop indulgent","Corrigé à revoir","Question à revoir"].map(o=>`<option ${rv.avis===o?"selected":""}>${o}</option>`).join("")}</select>
+     <textarea data-id="${x.id}" data-k="commentaire" placeholder="Commentaire (ex. : la réponse de P02 est acceptable car…)">${esc(rv.commentaire||"")}</textarea></div>`;
+  return `<details class="q" id="${x.leg}"><summary><span class="qid">${x.leg}</span><span class="qtext">${esc(x.question)}</span>
+    <span class="badges">${sum}${ori}<span class="b">${esc(x.categorie)}</span></span></summary>
+    <div class="body">
+      <h3>Question</h3><div>${esc(x.question)}</div>${choix}
+      <div class="note">Population : ${esc(x.population)} · risque clinique : ${esc(x.risque)} · comportement attendu : ${esc(x.comportement)}</div>
+      <h3>Corrigé validé (V3.1)</h3><div class="ref"><b>${esc(x.ref_courte)}</b><div class="note" style="margin-top:4px">${esc(x.ref_detail)}</div>${faits}${interd}${manq}</div>
+      <h3>Réponses des systèmes</h3><div class="grid">${ans}</div>
+      <h3>Preuves attendues (annotées dans le benchmark)</h3>${preuves}
+
+      <h3>Votre avis</h3>${review}
+    </div></details>`;
+}
+
+const els = id => document.getElementById(id);
+function render(){
+  const show = els("fShow").value, pipe = els("fPipe").value, cat = els("fCat").value, ori = els("fOrig").value,
+        crit = els("fCrit").value, txt = els("fTxt").value.trim().toLowerCase();
+  const sel = PIPES.filter(p => !pipe || p === pipe);
+  const out = D.items.filter(x => {
+    const bad = sel.filter(p => x.pipelines[p] && x.pipelines[p].juste === false);
+    if (show === "err" && !bad.length) return false;
+    if (show === "err3" && PIPES.some(p => !(x.pipelines[p] && x.pipelines[p].juste === false))) return false;
+    if (cat && x.categorie !== cat) return false;
+    if (ori && origin(x) !== ori) return false;
+    if (crit && !sel.some(p => x.pipelines[p] && x.pipelines[p].critique)) return false;
+    if (txt && !(x.leg.toLowerCase() === txt || (x.question + " " + x.ref_courte).toLowerCase().includes(txt))) return false;
+    return true; });
+  els("list").innerHTML = out.map(card).join("");
+  els("count").textContent = `${out.length} question(s)`;
+}
+["fShow","fPipe","fCat","fOrig","fCrit"].forEach(id => els(id).addEventListener("change", render));
+els("fTxt").addEventListener("input", render);
+els("list").addEventListener("change", e => { const t = e.target; if (!t.dataset.id) return;
+  const o = store.get(t.dataset.id); o[t.dataset.k] = t.value; store.set(t.dataset.id, o); });
+els("list").addEventListener("input", e => { const t = e.target; if (t.tagName !== "TEXTAREA") return;
+  const o = store.get(t.dataset.id); o[t.dataset.k] = t.value; store.set(t.dataset.id, o); });
+els("exp").addEventListener("click", () => {
+  const rows = [["question","legacy_id","avis","commentaire","P01","P02","P03"]];
+  for (const x of D.items) { const v = store.get(x.id); if (!v.avis && !v.commentaire) continue;
+    rows.push([x.id, x.leg, v.avis||"", v.commentaire||"", ...PIPES.map(p => x.pipelines[p]?.juste===true?"juste":x.pipelines[p]?.juste===false?"faux":"")]); }
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿"+csv], {type:"text/csv"}));
+  a.download = "avis_medecins.csv"; a.click(); });
+render();
+</script>
+</body>
+</html>

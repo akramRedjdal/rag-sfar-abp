@@ -1,0 +1,4 @@
+nom: serveur_bench200__timothim_c8__P02
+corpus: pymupdf_structure
+recherche: {methode: timothim_c8, k: 8}
+generation: {fournisseur: ldh, modele: "load-balanced/qwen3.8-27b", prompt: P02, temperature: 0.5, paralleles: 4, max_tokens: 4000}

@@ -1,0 +1,13 @@
+nom: docling_mots__hybrid__mistral-embed__P02
+corpus: docling_mots
+recherche:
+  methode: hybrid
+  k: 6
+  encadres: false
+  embedding: mistral-embed
+generation:
+  fournisseur: mistral
+  modele: mistral-small-latest
+  temperature: 0
+  paralleles: 4
+  prompt: P02
