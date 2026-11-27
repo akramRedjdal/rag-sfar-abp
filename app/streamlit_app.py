@@ -68,22 +68,126 @@ st.caption("Groupe 2 · RAG sur les guidelines de la SFAR · Datathon SFAR 2026 
            + ("mode local : résultats complets lus dans `results/`" if LOCAL else
               f"chiffres agrégés du {A.get('genere_le', '')} ; les questions et réponses ne sont pas publiées"))
 
+LIENS = {
+    "rag": "https://fr.wikipedia.org/wiki/G%C3%A9n%C3%A9ration_augment%C3%A9e_de_r%C3%A9cup%C3%A9ration",
+    "bm25": "https://fr.wikipedia.org/wiki/Okapi_BM25",
+    "plongements": "https://fr.wikipedia.org/wiki/Plongement_lexical",
+    "e5": "https://huggingface.co/intfloat/multilingual-e5-small",
+    "rrf": "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf",
+    "dbsf": "https://qdrant.tech/documentation/concepts/hybrid-queries/",
+    "cross": "https://www.sbert.net/docs/cross_encoder/usage/usage.html",
+    "crag": "https://arxiv.org/abs/2401.15884",
+    "milieu": "https://arxiv.org/abs/2307.03172",
+    "pymupdf": "https://pymupdf.readthedocs.io/",
+    "docling": "https://github.com/docling-project/docling",
+    "moteur": "https://github.com/timothim/sfar-rag-datathon",
+    "echelle": "https://github.com/timothim/sfar-rag-datathon/blob/88df9aff533bca36bd27ac3edcb9d5d8ac2592b2/"
+               "src/rag_sfar/evaluation/ablation.py",
+    "arbre": "https://github.com/SamuelAnsel/datathon-sfar-rag",
+    "juge": "https://github.com/Chichou118/AlpaRagSfar",
+    "depot": "https://github.com/akramRedjdal/rag-sfar-abp",
+}
+
+st.markdown("<style>section[data-testid='stSidebar']{min-width:380px;}</style>", unsafe_allow_html=True)
+
 with st.sidebar:
-    st.header("Lexique")
+    st.header("Comprendre le projet")
     st.markdown(
-        "**RFE** : recommandation formalisée d'experts. Ici, la RFE SFAR/SPILF Antibioprophylaxie V3.1, "
-        "un PDF de 122 pages fait surtout de tableaux (une ligne par acte chirurgical).\n\n"
-        "**RAG** : le système retrouve les passages de la RFE utiles à la question, puis le LLM répond à partir "
-        "de ces seuls passages.\n\n"
-        "**C8** : méthode de recherche retenue (mots, sens et reclassement, avec vérification que chaque élément "
-        "clinique de la question est couvert). Numérotée dans une série C0 à C10.\n\n"
-        "**P02** : prompt court avec des règles de réponse et cinq exemples.\n\n"
-        "**LLM seul** : le même LLM, sans aucun passage. **Passages de référence** : on donne au LLM le passage "
-        "attendu ; c'est la borne haute de la recherche.\n\n"
-        "**Réussite stricte** : réponse exacte, complète, au comportement adapté et sans erreur critique, "
-        "selon un LLM juge (mistral-medium). **Erreur critique** : erreur dangereuse pour le patient.")
+        "La SFAR publie des recommandations formalisées d'experts (**RFE**). Celle-ci porte sur "
+        "l'antibioprophylaxie chirurgicale (version V3.1) : quel antibiotique donner avant une chirurgie, à quelle "
+        "dose, quand le réinjecter, que faire en cas d'allergie. C'est un PDF de 122 pages, fait surtout de "
+        "tableaux (une ligne par acte chirurgical).\n\n"
+        "Un LLM interrogé seul répond mal : il ne connaît pas le texte exact. Un système "
+        f"[RAG]({LIENS['rag']}) retrouve d'abord les passages utiles de la RFE, puis demande au LLM de répondre "
+        "à partir de ces seuls passages, en les citant. Cette application compare plusieurs façons de "
+        "construire ce RAG.")
+
+    with st.expander("Le système retenu, étape par étape", expanded=True):
+        st.markdown(
+            f"1. **Lecture du PDF** avec [PyMuPDF]({LIENS['pymupdf']}), qui reconstruit les tableaux. "
+            f"Comparé à [Docling]({LIENS['docling']}) (OCR) et à pdftotext.\n"
+            "2. **Découpage en fiches** : une fiche par ligne de tableau, avec les en-têtes de colonnes et "
+            "l'encadré « allergie » de la spécialité, pour que chaque fiche se lise seule.\n"
+            "3. **Recherche** des fiches utiles avec la méthode **C8** (détail ci-dessous).\n"
+            "4. **Réponse** du LLM Qwen 3.8-27B avec le prompt **P02**, à partir des passages retrouvés "
+            "(12 000 caractères au plus).")
+
+    with st.expander("Les méthodes de recherche C0 à C10"):
+        st.markdown(
+            f"Une série de configurations du [moteur de recherche]({LIENS['moteur']}) développé par un membre de "
+            f"l'équipe ([définition exacte]({LIENS['echelle']})). Chaque étape ajoute une brique à la précédente :\n\n"
+            f"- **C0** : recherche par mots ([BM25]({LIENS['bm25']})) sur des blocs de taille fixe.\n"
+            f"- **C1** : recherche par sens ([plongements]({LIENS['plongements']}), modèle [e5-small]({LIENS['e5']})) "
+            "à la place des mots.\n"
+            "- **C2** : découpage par titres, références bibliographiques exclues.\n"
+            "- **C3** : découpage adapté aux tableaux (une fiche par ligne) et lexique médical (synonymes, "
+            "abréviations).\n"
+            f"- **C4, C5** : par sens, puis mots et sens combinés (fusion [RRF]({LIENS['rrf']})).\n"
+            "- **C6** : la question est analysée (population, spécialité) et les passages correspondants sont "
+            "favorisés.\n"
+            f"- **C7** : un second modèle ([cross-encoder]({LIENS['cross']})) reclasse les meilleurs candidats ; "
+            "on ajoute les passages voisins et les encadrés de la section.\n"
+            "- **C8** : voir ci-dessous.\n"
+            "- **C9** : version simplifiée (mots, sens et reclassement seulement), pour mesurer l'apport des "
+            "briques avancées.\n"
+            "- **C10** : part de C9 et élargit le contexte, voir ci-dessous.")
+
+    with st.expander("C8, la méthode retenue"):
+        st.markdown(
+            "C8 reprend tout C7 et ajoute quatre briques :\n\n"
+            "- une troisième recherche par fragments de mots, robuste aux fautes de frappe et aux abréviations "
+            "des cliniciens ;\n"
+            f"- une fusion des trois recherches fondée sur la distribution des scores ([DBSF]({LIENS['dbsf']})) ;\n"
+            f"- un contrôle de couverture inspiré de [CRAG]({LIENS['crag']}) : si un élément clinique de la "
+            "question (allergie, obésité, pédiatrie, portage de BLSE…) n'est couvert par aucun passage, une "
+            "recherche ciblée est relancée. Ces règles ont été relues par une clinicienne de l'équipe ;\n"
+            "- un ordre des passages en U : les meilleurs au début et à la fin du contexte, parce que les LLM "
+            f"lisent moins bien le milieu ([Lost in the middle]({LIENS['milieu']})).\n\n"
+            "C'est la meilleure méthode de bout en bout : 83 % de réussite stricte dans la comparaison des "
+            "composants, 91 % sur le benchmark validé. Son point faible : quand le clinicien n'emploie pas les "
+            "mots du guide (« rhizarthrose » pour « chirurgie de la main »), l'acte n'est pas retrouvé et le "
+            "système s'abstient.")
+
+    with st.expander("C10, testée et non retenue"):
+        st.markdown(
+            "C10 part de C9 et donne plus de contexte au LLM : 16 passages au lieu de 8, le tableau entier dont "
+            "vient une ligne, et les notes de bas de tableau. Dans nos essais, elle est combinée au contrôle de "
+            "couverture CRAG.\n\n"
+            "Elle fait aussi bien que C8 sur le benchmark (89 % contre 91 %) et gagne un seul cas sur les 30 cas "
+            "réels, pour un contexte trois fois plus long. Elle n'a pas été retenue.")
+
+    with st.expander("Les prompts"):
+        st.markdown(
+            "- **P01** : consignes seules, sans exemple.\n"
+            "- **P02** (retenu) : règles de réponse et cinq exemples tirés du benchmark historique.\n"
+            "- **P03** : raisonnement pas à pas avant la réponse.\n"
+            "- **PEVAL** : réponse détaillée au format de l'évaluateur commun.\n"
+            "- **PTIM** : prompt fourni avec le moteur C8.\n\n"
+            "Les prompts courts (P01, P02) font mieux que le raisonnement pas à pas ou la réponse détaillée.")
+
+    with st.expander("Les conditions de comparaison"):
+        st.markdown(
+            "Pour mesurer ce qu'apporte le RAG, le même LLM et le même prompt sont testés dans trois conditions :\n\n"
+            "- **LLM seul** : aucun passage. C'est la borne basse.\n"
+            "- **RAG C8** : les passages retrouvés par C8.\n"
+            "- **Oracle** : on donne directement au LLM le passage de référence attendu pour chaque question. "
+            "C'est la borne haute de la recherche : une recherche parfaite.\n\n"
+            "Pour les 62 questions chiffrées, il n'existe pas de passage de référence : l'oracle y est approché "
+            "par C8 guidé par l'emplacement de la réponse dans la RFE (chapitre, recommandation).\n\n"
+            f"L'[approche arbre]({LIENS['arbre']}), développée par un autre membre de l'équipe, parcourt un arbre "
+            "d'actes chirurgicaux au lieu de chercher dans le texte.")
+
+    with st.expander("La notation"):
+        st.markdown(
+            f"- **Benchmarks** : un LLM juge (mistral-medium) note chaque réponse avec la [grille commune]({LIENS['juge']}) "
+            "de l'équipe : exactitude (0 à 2), complétude (0 à 2), comportement adapté (0 ou 1), erreur critique "
+            "(dangereuse pour le patient, oui ou non). La **réussite stricte** exige les quatre. Ce juge n'a pas "
+            "été validé par des médecins : les écarts de moins de 3 à 5 points ne sont pas significatifs.\n"
+            "- **30 cas réels et 62 questions chiffrées** : notation sans LLM, par comparaison directe avec la "
+            "réponse attendue (molécule, absence d'antibioprophylaxie, valeur chiffrée).")
+
     st.divider()
-    st.markdown("[Code sur GitHub](https://github.com/akramRedjdal/rag-sfar-abp)")
+    st.markdown(f"[Code du projet sur GitHub]({LIENS['depot']})")
 
 onglets = ["Vue d'ensemble", "Benchmark validé (200)", "30 cas réels", "62 questions chiffrées",
            "Choix des composants (171)"]
@@ -120,16 +224,16 @@ with tabs[0]:
          "Passages de référence": tx(c["oracle_section"], "ok")},
     ])
     tableau(vue, {"Jeu de questions": "Jeu de questions", "Mesure": "Mesure", "LLM seul": "LLM seul",
-                  "RAG C8": "RAG C8 (retenu)", "Passages de référence": "Passages de référence"},
+                  "RAG C8": "RAG C8 (retenu)", "Passages de référence": "Oracle (passages de référence)"},
             pourcent=["LLM seul", "RAG C8", "Passages de référence"])
     st.markdown(
         "- Sur le benchmark, les erreurs dangereuses passent de "
         f"{pct(b['aucune'] and b['aucune']['critique'])} sans RAG à {pct(b['timothim_c8'] and b['timothim_c8']['critique'])} avec RAG.\n"
         "- Sur les 30 cas réels, le RAG ne se trompe presque jamais de molécule ; quand il échoue, il s'abstient, "
         "faute d'avoir retrouvé l'acte (le clinicien n'emploie pas les mots du guide).\n"
-        "- Les passages de référence seuls font moins bien que le RAG sur le benchmark : sans les en-têtes du tableau "
+        "- L'oracle (passages de référence seuls) fait moins bien que le RAG sur le benchmark : sans les en-têtes du tableau "
         "ni l'encadré allergie, le passage ne suffit pas au LLM.\n"
-        "- Pour les 62 questions chiffrées, il n'existe pas de passage de référence : la dernière colonne utilise "
+        "- Pour les 62 questions chiffrées, il n'existe pas de passage de référence : l'oracle y est approché par "
         "la recherche C8 guidée par l'emplacement de la réponse dans la RFE.")
 
 # ----------------------------------------------------------------------------- 2. benchmark validé

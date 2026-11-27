@@ -23,7 +23,7 @@ BENCH200 = [
     ("03_benchmark_valide_qwen", "serveur_bench200__aucune__P02", "LLM seul", "contrôle", False),
     ("03_benchmark_valide_qwen", "serveur_bench200__timothim_c8__P02", "RAG C8", "RAG", True),
     ("03_benchmark_valide_qwen", "serveur_bench200__timothim_c10_crag__P02", "RAG C10 + CRAG", "RAG", False),
-    ("03_benchmark_valide_qwen", "serveur_bench200__oracle__P02", "LLM + passages de référence", "contrôle", False),
+    ("03_benchmark_valide_qwen", "serveur_bench200__oracle__P02", "Passages de référence (oracle)", "contrôle", False),
 ]
 BENCH171 = [
     ("02_benchmark_171_qwen", "serveur__timothim_c8__P02", "RAG C8", "RAG", True),
@@ -34,12 +34,12 @@ OBS30 = [
     ("04_validation_externe", "externe_obs30__timothim_c8__P02", "RAG C8", "RAG", True),
     ("04_validation_externe", "externe_obs30__c10__P02", "RAG C10 (contexte 30 000 car.)", "RAG", False),
     ("04_validation_externe", "externe_obs30__c10__production", "RAG C10, protocole production", "RAG", False),
-    ("04_validation_externe", "externe_obs30__oracle__P02", "LLM + passage de référence", "contrôle", False),
+    ("04_validation_externe", "externe_obs30__oracle__P02", "Passage de référence (oracle)", "contrôle", False),
 ]
 CHAMPS62 = [
     ("04_validation_externe", "externe_tous_abp__aucune", "LLM seul", "contrôle", False),
     ("04_validation_externe", "externe_tous_abp__timothim_c8", "RAG C8", "RAG", True),
-    ("04_validation_externe", "externe_tous_abp__oracle_section", "RAG C8 guidé par la source", "contrôle", False),
+    ("04_validation_externe", "externe_tous_abp__oracle_section", "C8 guidé par la source (oracle)", "contrôle", False),
 ]
 CAMPAGNE = "01_campagne_26-11_mistral"
 

@@ -555,7 +555,7 @@
   },
   {
    "run": "serveur_bench200__oracle__P02",
-   "libelle": "LLM + passages de référence",
+   "libelle": "Passages de référence (oracle)",
    "famille": "contrôle",
    "retenu": false,
    "n": 193,
@@ -1178,7 +1178,7 @@
   },
   {
    "run": "externe_obs30__oracle__P02",
-   "libelle": "LLM + passage de référence",
+   "libelle": "Passage de référence (oracle)",
    "famille": "contrôle",
    "retenu": false,
    "n": 30,
@@ -1286,7 +1286,7 @@
   },
   {
    "run": "externe_tous_abp__oracle_section",
-   "libelle": "RAG C8 guidé par la source",
+   "libelle": "C8 guidé par la source (oracle)",
    "famille": "contrôle",
    "retenu": false,
    "n": 62,
