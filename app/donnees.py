@@ -60,7 +60,7 @@ DIMENSIONS = {  # clé de classification -> libellé
 }
 VALEURS = {
     "primary_category": {"DIRECT": "réponse directe", "CONDITION": "dépend d'une condition", "NEGATION": "négation",
-                         "TABLE": "lecture de tableau", "MULTIHOP": "plusieurs passages à combiner", "PARAPHRASE": "reformulation"},
+                         "TABLE": "lecture de tableau", "MULTIHOP": "plusieurs passages à combiner", "PARAPHRASE": "variante de question"},
     "difficulty": {"easy": "facile", "medium": "moyenne", "hard": "difficile"},
     "adult_or_pediatric": {"adult": "adulte", "pediatric": "pédiatrie", "adult_and_pediatric": "adulte et enfant",
                            "not_specified": "non précisé"},
@@ -106,20 +106,22 @@ def strict(dec: dict) -> bool:
 
 # ----------------------------------------------------------------------------- lecture détaillée (mode local)
 
+def _lots_juges(run_dir: Path):
+    yield run_dir / JUGE
+    complement = run_dir / "complement_mistral" / JUGE
+    if complement.is_dir():
+        yield complement
+
+
 @lru_cache(maxsize=None)
 def charger_jugements(run_dir: Path) -> dict[str, dict]:
-    """question_id -> décision du juge (dernière valide)."""
-    out = {}
-    for r in _jsonl(run_dir / JUGE / "evaluations.jsonl"):
-        if r.get("decision"):
-            out[r["question_id"]] = r["decision"]
-    return out
+    return {r["question_id"]: r["decision"] for lot in _lots_juges(run_dir)
+            for r in _jsonl(lot / "evaluations.jsonl") if r.get("decision")}
 
 
 @lru_cache(maxsize=None)
 def charger_cas(run_dir: Path) -> dict[str, dict]:
-    """question_id -> cas tel que vu par le juge (question, référence, classification, preuves)."""
-    return {r["question_id"]: r for r in _jsonl(run_dir / JUGE / "cases.jsonl")}
+    return {r["question_id"]: r for lot in _lots_juges(run_dir) for r in _jsonl(lot / "cases.jsonl")}
 
 
 @lru_cache(maxsize=None)
@@ -140,11 +142,13 @@ def charger_corpus(run_dir: Path) -> dict[str, dict]:
 
 @lru_cache(maxsize=None)
 def charger_recherche(run_dir: Path) -> dict[str, dict]:
-    f = run_dir / JUGE / "recherche" / "retrieval_cases.csv"
-    if not f.exists():
-        return {}
-    with f.open(encoding="utf-8") as fh:
-        return {r["question_id"]: r for r in csv.DictReader(fh)}
+    out = {}
+    for lot in _lots_juges(run_dir):
+        f = lot / "recherche" / "retrieval_cases.csv"
+        if f.exists():
+            with f.open(encoding="utf-8") as fh:
+                out.update((r["question_id"], r) for r in csv.DictReader(fh))
+    return out
 
 
 def _json(path: Path) -> dict:
@@ -198,7 +202,7 @@ def _fondre_petits(groupes: dict[str, dict]) -> dict[str, dict]:
     return out
 
 
-def _agreger_juge(results: Path, catalogue: list) -> list[dict]:
+def _agreger_juge(results: Path, catalogue: list, ids: set[str] | None = None) -> list[dict]:
     # classification commune : union des cas vus par le juge sur tous les runs du jeu
     cls = {}
     for camp, run, *_ in catalogue:
@@ -208,6 +212,8 @@ def _agreger_juge(results: Path, catalogue: list) -> list[dict]:
     for camp, run, libelle, famille, retenu in catalogue:
         d = run_dir(results, camp, run)
         jug = charger_jugements(d)
+        if ids is not None:
+            jug = {qid: dec for qid, dec in jug.items() if qid in ids}
         if not jug:
             continue
         n = len(jug)
@@ -320,7 +326,10 @@ def _agreger_campagne(results: Path) -> dict:
 
 def agreger(racine: Path) -> dict:
     results = racine / "results"
+    communs = set.intersection(*(set(charger_jugements(run_dir(results, camp, run)))
+                                 for camp, run, *_ in BENCH200))
     return {
+        "bench200_communs": _agreger_juge(results, BENCH200, communs) if communs else [],
         "bench200": _agreger_juge(results, BENCH200),
         "bench171": _agreger_juge(results, BENCH171),
         "obs30": _agreger_obs(results),

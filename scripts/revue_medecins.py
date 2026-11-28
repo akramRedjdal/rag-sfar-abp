@@ -61,7 +61,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--juge", default=None)
     ap.add_argument("--systemes", nargs="*", default=None)
-    ap.add_argument("--top", type=int, default=0, help="garder les N meilleurs (réussite stricte) + Samuel")
+    ap.add_argument("--top", type=int, default=0, help="garder les N meilleurs (réussite stricte) + approche arbre")
     ap.add_argument("--out", type=Path, default=RES / "_revue" / "revue_medecins.html")
     a = ap.parse_args()
 

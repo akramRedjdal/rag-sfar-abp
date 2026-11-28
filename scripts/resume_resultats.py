@@ -9,7 +9,15 @@ CAMPAGNES = [("03_benchmark_valide_qwen", "Benchmark validé (200 questions, 193
 def juge(run):
     f = run / JUGE / "evaluations.jsonl"
     if not f.exists(): return None
-    d = [json.loads(l).get("decision") for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]; v = [x for x in d if x]
+    decisions = {}
+    for path in (f, run / "complement_mistral" / JUGE / "evaluations.jsonl"):
+        if path.exists():
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    row = json.loads(line)
+                    decisions[row["question_id"]] = row.get("decision")
+    d = list(decisions.values())
+    v = [decision for decision in d if decision]
     if not v: return {"n": len(d), "valides": 0}
     ok = sum(x["correctness"]["score"] == 2 and x["completeness"]["score"] == 2 and x["behavior"]["score"] == 1 and not x["critical_error"]["present"] for x in v)
     return {"n": len(d), "valides": len(v), "stricte": ok / len(v), "crit": sum(bool(x["critical_error"]["present"]) for x in v) / len(v)}
@@ -51,7 +59,7 @@ for dossier, titre in CAMPAGNES:
     base = RES / dossier
     if not base.exists(): continue
     L += [f"## {titre}", "", f"Dossier : `results/{dossier}/`", "", "| Configuration | Run | Réponses | Jugés | Réussite stricte | Erreurs critiques | Sans LLM |", "|---|---|---|---|---|---|---|"]
-    for run in sorted(p for p in base.iterdir() if p.is_dir()):
+    for run in sorted(p for p in base.iterdir() if p.is_dir() and "_reecriture" not in p.name):
         nrep = sum(1 for _ in open(run / "reponses.jsonl", encoding="utf-8")) if (run / "reponses.jsonl").exists() else 0
         j, sans = juge(run), "—"
         c = conduite(run) if "obs30" in run.name else None

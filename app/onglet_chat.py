@@ -1,0 +1,168 @@
+"""Onglet « Chat » : recherche C8 + LLM, qui demande les éléments manquants (utilisé par streamlit_app.py et chat.py).
+
+Disponible seulement en local : il demande la RFE dans data/rfe-3.1/ (manifest.json et pages_md/) et les dépendances
+de la recherche (pip install -e ".[dense]").
+"""
+from __future__ import annotations
+
+import importlib.util
+import os
+import sys
+from pathlib import Path
+
+import streamlit as st
+
+import interface
+
+RACINE = Path(__file__).resolve().parents[1]
+if str(RACINE / "src") not in sys.path:
+    sys.path.insert(0, str(RACINE / "src"))
+if (Path.home() / ".cache/huggingface/hub").exists():
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+
+FOURNISSEURS = {"API Mistral": ("mistral", "mistral-small-latest"), "Ollama (local)": ("ollama", "mistral:latest"),
+                "Autre serveur compatible OpenAI": ("autre", "")}
+EXEMPLES = [
+    ("Chirurgie de la main", "Quelle antibioprophylaxie pour une rhizarthrose ?"),
+    ("Poids et posologie", "Prothèse totale de hanche chez un patient de 120 kg, quelle dose ?"),
+    ("Chirurgie digestive", "Cholécystectomie par cœlioscopie : faut-il une antibioprophylaxie ?"),
+]
+# Logo SFAR non publié (droits de la SFAR) : avatar de l'assistant seulement s'il est présent sur la machine.
+_FICHIER_LOGO = Path(__file__).with_name("logo_sfar.png")
+LOGO_SFAR = str(_FICHIER_LOGO) if _FICHIER_LOGO.exists() else ":material/medical_services:"
+GUIDE = "https://sfar.org/download/antibioprophylaxie-en-chirurgie-et-medecine-interventionnelle/"
+ETIQUETTES = {"question": "Demande de précision", "reponse": "Réponse", "conversation": "Message automatique"}
+
+
+def disponible() -> bool:
+    """Vrai si la RFE et les dépendances de la recherche C8 sont présentes (sans les importer)."""
+    if not (RACINE / "data" / "rfe-3.1" / "manifest.json").exists():
+        return False
+    return all(importlib.util.find_spec(m) for m in ("sentence_transformers", "rag_sfar", "openai"))
+
+
+@st.cache_resource(show_spinner="Préparation de la recherche C8 : environ 100 s au premier lancement, "
+                                "quelques secondes ensuite…")
+def _recherche():
+    from sfar_rag import chat as C
+    return C.construire_c8()
+
+
+@st.cache_data(show_spinner=False)
+def _exemples_p02():
+    from sfar_rag import chat as C
+    return C.exemples_p02()
+
+
+def _details(m: dict) -> None:
+    if not m.get("passages"):
+        return
+    with st.expander(f"Passages du guide ({len(m['passages'])})", icon=":material/menu_book:"):
+        st.caption(f"Recherche effectuée · {m['requete']}")
+        for etiquette, titre, page, texte in m["passages"]:
+            st.markdown(f"**[{etiquette}]** {titre} · {page}")
+            st.caption(texte[:1500] + ("…" if len(texte) > 1500 else ""))
+
+
+def _message(m: dict, index: int) -> None:
+    assistant = m["role"] == "assistant"
+    with st.container(key=f"tour_{m['role']}_{index}"):
+        with st.chat_message(m["role"], avatar=LOGO_SFAR if assistant else ":material/person:"):
+            if assistant:
+                st.caption("Assistant RFE · " + ETIQUETTES.get(m.get("type"), "Réponse"))
+            else:
+                st.caption("Vous")
+            st.markdown(m["content"])
+            if assistant:
+                _details(m)
+
+
+def afficher() -> None:
+    from sfar_rag import chat as C
+
+    interface.entete("RFE SFAR · Antibioprophylaxie V3.1", "Assistant RFE",
+                     "Décrivez l’intervention et le contexte du patient pour interroger le guide d’antibioprophylaxie.")
+    st.caption("Prototype de recherche, non destiné à la décision clinique. Relisez toujours les passages cités.")
+    with st.container(horizontal=True, horizontal_alignment="left"):
+        reglages = st.empty()
+        infos = st.empty()
+        st.link_button("Lire la RFE", GUIDE, icon=":material/menu_book:")
+    with infos.popover("À propos du prototype", icon=":material/info:"):
+        st.markdown("Le chat reprend la recherche C8 du système évalué, avec un prompt dérivé de P02. Les demandes de "
+            "précision et le dialogue sur plusieurs messages n'ont pas été évalués sur les "
+            "benchmarks : les chiffres du tableau de bord ne s'appliquent pas directement à ses réponses. "
+            "Le LLM choisi ici n'est pas non plus forcément celui des résultats (Qwen 3.8-27B).")
+
+    with reglages.popover("Réglages du LLM", icon=":material/tune:"):
+        c1, c2 = st.columns(2)
+        choix = c1.selectbox("LLM", list(FOURNISSEURS), key="chat_llm")
+        fournisseur, defaut = FOURNISSEURS[choix]
+        modele = c2.text_input("Modèle", value=defaut, key=f"chat_modele_{fournisseur}")
+        base_url, cle = None, None
+        if fournisseur == "mistral":
+            if os.environ.get("MISTRAL_API_KEY"):
+                st.caption("Clé MISTRAL_API_KEY lue dans le terminal.")
+            else:
+                cle = st.text_input("Clé API Mistral", type="password", key="chat_cle",
+                                    help="Gardée en mémoire le temps de la session, jamais écrite dans un fichier. "
+                                         "Ou, avant de lancer : read -s MISTRAL_API_KEY && export MISTRAL_API_KEY")
+        elif fournisseur == "ollama":
+            base_url = st.text_input("Adresse Ollama", value="http://localhost:11434/v1", key="chat_ollama")
+        else:
+            base_url = st.text_input("Adresse du serveur (…/v1)", value="http://localhost:8000/v1", key="chat_url")
+            cle = st.text_input("Clé (si besoin)", type="password", key="chat_cle_autre")
+        temperature = st.slider("Température", 0.0, 1.0, 0.2, 0.1, key="chat_temp")
+        st.markdown(
+            "À chaque message, le chat trie d'abord l'intention. Une salutation, un remerciement, un message hors "
+            "sujet ou inapproprié reçoit une réponse automatique, sans recherche. Pour une question "
+            "d'antibioprophylaxie, la recherche C8 retrouve les passages de la RFE, puis le LLM répond en les citant. "
+            "Si la conduite dépend d'un élément non donné (allergie, âge, poids, geste "
+            f"exact, colonisation…), il le demande d'abord ; après {C.MAX_QUESTIONS} questions, il répond par cas.")
+
+    if "chat_messages" not in st.session_state:
+        st.session_state.chat_messages = []
+    msgs = st.session_state.chat_messages
+
+    if msgs and st.button("Nouvelle conversation", key="chat_reset", icon=":material/add_comment:"):
+        st.session_state.chat_messages = []
+        st.rerun()
+
+    for index, m in enumerate(msgs):
+        _message(m, index)
+
+    if not msgs:
+        with st.container(key="questions_guide"):
+            st.subheader("Explorer le guide par thème")
+            for col, (theme, exemple) in zip(st.columns(len(EXEMPLES)), EXEMPLES):
+                if col.button(f"**{theme}**\n\n{exemple}", key=f"chat_ex_{theme}", width="stretch"):
+                    st.session_state.chat_a_envoyer = exemple
+                    st.rerun()
+
+    question = st.chat_input("Votre question sur l’antibioprophylaxie…", key="chat_input") or st.session_state.pop("chat_a_envoyer", None)
+    if not question:
+        return
+    msgs.append({"role": "user", "content": question})
+    rapide = C.tri_rapide([{"role": m["role"], "content": m["content"], "type": m.get("type")} for m in msgs])
+    if rapide:  # réponse automatique, sans LLM ni recherche
+        msgs.append({"role": "assistant", "content": rapide["reponse"], "type": "conversation"})
+        st.rerun()
+    if fournisseur == "mistral" and not (cle or os.environ.get("MISTRAL_API_KEY")):
+        msgs.pop()
+        st.warning("Clé API Mistral manquante : l'indiquer dans « Réglages du LLM ».")
+        return
+    _message(msgs[-1], len(msgs) - 1)
+    with st.chat_message("assistant", avatar=LOGO_SFAR):
+        with st.spinner("Recherche dans la RFE et réponse…"):
+            try:
+                c8 = _recherche()
+                echange = [{"role": m["role"], "content": m["content"], "type": m.get("type")} for m in msgs]
+                tour = C.repondre(c8, C.client_llm(fournisseur, base_url, cle), modele, echange,
+                                  temperature=temperature, exemples=_exemples_p02())
+            except Exception as e:  # erreur du LLM (clé, réseau, modèle inconnu…)
+                msgs.pop()
+                st.error(f"Erreur du LLM : {e}")
+                return
+        m = {"role": "assistant", "content": tour.texte, "type": tour.type, "requete": tour.requete,
+             "passages": tour.passages}
+        msgs.append(m)
+        st.rerun()

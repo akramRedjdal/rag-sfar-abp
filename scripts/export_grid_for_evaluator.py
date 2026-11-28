@@ -1,4 +1,4 @@
-"""Export generation-grid runs (and Samuel's sfar-arbre runs) to the common evaluator format
+"""Export generation-grid runs (and the sfar-arbre runs of the tree approach) to the common evaluator format
 (AlpaRagSfar/benchmark_evaluator): <run>/evaluator/<prompt>/{predictions.jsonl, run_manifest.json}.
 
 Run with the evaluator's environment:
@@ -111,7 +111,7 @@ def export_samuel(dataset, run: Path, model: str, corpus: Path | None):
                for i, c in enumerate(flat, 1)]
         preds[qid] = {"question_id": qid, "status": "success", "answer": r["texte"],
                       "latency_ms": round(1000 * (r.get("duree_s") or 0), 1), "retrieved_contexts": ctx}
-    system = {"name": "sfar-arbre (Samuel) : formalisation LLM + arbre d'actes + décision LLM", "method": "rag",
+    system = {"name": "sfar-arbre (approche arbre) : formalisation LLM + arbre d'actes + décision LLM", "method": "rag",
               "version": "sfar-arbre", "provider": "mistral", "model": model, "parameters": {"temperature": 0},
               "prompt_sha256": None, "context_budget_bytes": None, "seed": None,
               "configuration": {"parsing": "export texte (pdftotext) -> arbre d'actes", "chunking": "acte",

@@ -6,7 +6,7 @@ hit (>= 1 evidence covered), recall (share of required evidence covered), suffic
 evidence of the annotated set covered). Reported at a fixed k AND at a fixed text budget, because
 chunk sizes differ between corpora.
 
-Caveat: corpora that REWRITE the source (e.g. Samuel's act cards) are under-estimated by this
+Caveat: corpora that REWRITE the source (e.g. the act cards of the tree approach) are under-estimated by this
 word-overlap rule; compare them end to end (judge), not on these numbers.
 """
 from __future__ import annotations

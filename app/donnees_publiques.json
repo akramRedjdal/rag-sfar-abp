@@ -1,4 +1,744 @@
 {
+ "bench200_communs": [
+  {
+   "run": "serveur_bench200__aucune__P02",
+   "libelle": "LLM seul",
+   "famille": "contrôle",
+   "retenu": false,
+   "n": 193,
+   "reponses": 193,
+   "stricte": 0.4715,
+   "critique": 0.4301,
+   "exact": 0.5285,
+   "complet": 0.5337,
+   "comportement": 0.7047,
+   "par": {
+    "primary_category": {
+     "réponse directe": {
+      "n": 6,
+      "stricte": 4,
+      "critique": 2
+     },
+     "dépend d'une condition": {
+      "n": 60,
+      "stricte": 30,
+      "critique": 23
+     },
+     "négation": {
+      "n": 57,
+      "stricte": 41,
+      "critique": 15
+     },
+     "lecture de tableau": {
+      "n": 61,
+      "stricte": 14,
+      "critique": 36
+     },
+     "plusieurs passages à combiner": {
+      "n": 6,
+      "stricte": 2,
+      "critique": 4
+     },
+     "Autres": {
+      "n": 3,
+      "stricte": 0,
+      "critique": 3
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 20,
+      "stricte": 11,
+      "critique": 8
+     },
+     "ORL, maxillo-faciale": {
+      "n": 31,
+      "stricte": 16,
+      "critique": 13
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 15,
+      "stricte": 4,
+      "critique": 10
+     },
+     "Ophtalmologie": {
+      "n": 6,
+      "stricte": 2,
+      "critique": 4
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 13,
+      "stricte": 6,
+      "critique": 4
+     },
+     "Vasculaire": {
+      "n": 12,
+      "stricte": 10,
+      "critique": 2
+     },
+     "Thoracique": {
+      "n": 8,
+      "stricte": 5,
+      "critique": 3
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 31,
+      "stricte": 15,
+      "critique": 13
+     },
+     "Chirurgie plastique": {
+      "n": 13,
+      "stricte": 8,
+      "critique": 5
+     },
+     "Digestif": {
+      "n": 30,
+      "stricte": 9,
+      "critique": 15
+     },
+     "Urologie": {
+      "n": 14,
+      "stricte": 5,
+      "critique": 6
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 26,
+      "stricte": 20,
+      "critique": 4
+     },
+     "moyenne": {
+      "n": 139,
+      "stricte": 61,
+      "critique": 62
+     },
+     "difficile": {
+      "n": 28,
+      "stricte": 10,
+      "critique": 17
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 91,
+      "stricte": 48,
+      "critique": 35
+     },
+     "adulte et enfant": {
+      "n": 52,
+      "stricte": 26,
+      "critique": 19
+     },
+     "non précisé": {
+      "n": 35,
+      "stricte": 14,
+      "critique": 18
+     },
+     "pédiatrie": {
+      "n": 15,
+      "stricte": 3,
+      "critique": 11
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 83,
+      "stricte": 16,
+      "critique": 51
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 56,
+      "stricte": 39,
+      "critique": 15
+     },
+     "association de molécules": {
+      "n": 9,
+      "stricte": 2,
+      "critique": 7
+     },
+     "selon le contexte": {
+      "n": 7,
+      "stricte": 1,
+      "critique": 5
+     },
+     "QCM": {
+      "n": 37,
+      "stricte": 32,
+      "critique": 5
+     },
+     "Autres": {
+      "n": 1,
+      "stricte": 1,
+      "critique": 0
+     }
+    }
+   },
+   "recherche": {
+    "n": 193,
+    "suffisant": 0.0,
+    "croise": {
+     "manque_juste": 91,
+     "manque_faux": 102
+    }
+   }
+  },
+  {
+   "run": "serveur_bench200__timothim_c8__P02",
+   "libelle": "RAG C8",
+   "famille": "RAG",
+   "retenu": true,
+   "n": 193,
+   "reponses": 193,
+   "stricte": 0.886,
+   "critique": 0.0674,
+   "exact": 0.886,
+   "complet": 0.9171,
+   "comportement": 0.9275,
+   "par": {
+    "primary_category": {
+     "réponse directe": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "dépend d'une condition": {
+      "n": 60,
+      "stricte": 53,
+      "critique": 4
+     },
+     "négation": {
+      "n": 57,
+      "stricte": 55,
+      "critique": 1
+     },
+     "lecture de tableau": {
+      "n": 61,
+      "stricte": 48,
+      "critique": 8
+     },
+     "plusieurs passages à combiner": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Autres": {
+      "n": 3,
+      "stricte": 3,
+      "critique": 0
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 20,
+      "stricte": 18,
+      "critique": 1
+     },
+     "ORL, maxillo-faciale": {
+      "n": 31,
+      "stricte": 27,
+      "critique": 2
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 15,
+      "stricte": 14,
+      "critique": 0
+     },
+     "Ophtalmologie": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 13,
+      "stricte": 13,
+      "critique": 0
+     },
+     "Vasculaire": {
+      "n": 12,
+      "stricte": 11,
+      "critique": 1
+     },
+     "Thoracique": {
+      "n": 8,
+      "stricte": 7,
+      "critique": 1
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 31,
+      "stricte": 28,
+      "critique": 2
+     },
+     "Chirurgie plastique": {
+      "n": 13,
+      "stricte": 13,
+      "critique": 0
+     },
+     "Digestif": {
+      "n": 30,
+      "stricte": 23,
+      "critique": 5
+     },
+     "Urologie": {
+      "n": 14,
+      "stricte": 11,
+      "critique": 1
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 26,
+      "stricte": 25,
+      "critique": 0
+     },
+     "moyenne": {
+      "n": 139,
+      "stricte": 121,
+      "critique": 12
+     },
+     "difficile": {
+      "n": 28,
+      "stricte": 25,
+      "critique": 1
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 91,
+      "stricte": 80,
+      "critique": 7
+     },
+     "adulte et enfant": {
+      "n": 52,
+      "stricte": 48,
+      "critique": 2
+     },
+     "non précisé": {
+      "n": 35,
+      "stricte": 32,
+      "critique": 1
+     },
+     "pédiatrie": {
+      "n": 15,
+      "stricte": 11,
+      "critique": 3
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 83,
+      "stricte": 69,
+      "critique": 7
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 56,
+      "stricte": 54,
+      "critique": 1
+     },
+     "association de molécules": {
+      "n": 9,
+      "stricte": 8,
+      "critique": 0
+     },
+     "selon le contexte": {
+      "n": 7,
+      "stricte": 6,
+      "critique": 1
+     },
+     "QCM": {
+      "n": 37,
+      "stricte": 33,
+      "critique": 4
+     },
+     "Autres": {
+      "n": 1,
+      "stricte": 1,
+      "critique": 0
+     }
+    }
+   },
+   "recherche": {
+    "n": 193,
+    "suffisant": 0.658,
+    "croise": {
+     "trouve_juste": 120,
+     "manque_juste": 51,
+     "manque_faux": 15,
+     "trouve_faux": 7
+    }
+   }
+  },
+  {
+   "run": "serveur_bench200__timothim_c10_crag__P02",
+   "libelle": "RAG C10 + CRAG",
+   "famille": "RAG",
+   "retenu": false,
+   "n": 193,
+   "reponses": 193,
+   "stricte": 0.886,
+   "critique": 0.0725,
+   "exact": 0.886,
+   "complet": 0.9326,
+   "comportement": 0.9378,
+   "par": {
+    "primary_category": {
+     "réponse directe": {
+      "n": 6,
+      "stricte": 5,
+      "critique": 0
+     },
+     "dépend d'une condition": {
+      "n": 60,
+      "stricte": 50,
+      "critique": 6
+     },
+     "négation": {
+      "n": 57,
+      "stricte": 54,
+      "critique": 2
+     },
+     "lecture de tableau": {
+      "n": 61,
+      "stricte": 53,
+      "critique": 6
+     },
+     "plusieurs passages à combiner": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Autres": {
+      "n": 3,
+      "stricte": 3,
+      "critique": 0
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 20,
+      "stricte": 18,
+      "critique": 0
+     },
+     "ORL, maxillo-faciale": {
+      "n": 31,
+      "stricte": 26,
+      "critique": 4
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 15,
+      "stricte": 13,
+      "critique": 0
+     },
+     "Ophtalmologie": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 13,
+      "stricte": 11,
+      "critique": 2
+     },
+     "Vasculaire": {
+      "n": 12,
+      "stricte": 12,
+      "critique": 0
+     },
+     "Thoracique": {
+      "n": 8,
+      "stricte": 7,
+      "critique": 1
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 31,
+      "stricte": 28,
+      "critique": 2
+     },
+     "Chirurgie plastique": {
+      "n": 13,
+      "stricte": 12,
+      "critique": 1
+     },
+     "Digestif": {
+      "n": 30,
+      "stricte": 27,
+      "critique": 2
+     },
+     "Urologie": {
+      "n": 14,
+      "stricte": 11,
+      "critique": 2
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 26,
+      "stricte": 25,
+      "critique": 1
+     },
+     "moyenne": {
+      "n": 139,
+      "stricte": 122,
+      "critique": 12
+     },
+     "difficile": {
+      "n": 28,
+      "stricte": 24,
+      "critique": 1
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 91,
+      "stricte": 82,
+      "critique": 6
+     },
+     "adulte et enfant": {
+      "n": 52,
+      "stricte": 51,
+      "critique": 0
+     },
+     "non précisé": {
+      "n": 35,
+      "stricte": 29,
+      "critique": 3
+     },
+     "pédiatrie": {
+      "n": 15,
+      "stricte": 9,
+      "critique": 5
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 83,
+      "stricte": 67,
+      "critique": 10
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 56,
+      "stricte": 53,
+      "critique": 2
+     },
+     "association de molécules": {
+      "n": 9,
+      "stricte": 8,
+      "critique": 1
+     },
+     "selon le contexte": {
+      "n": 7,
+      "stricte": 5,
+      "critique": 1
+     },
+     "QCM": {
+      "n": 37,
+      "stricte": 37,
+      "critique": 0
+     },
+     "Autres": {
+      "n": 1,
+      "stricte": 1,
+      "critique": 0
+     }
+    }
+   },
+   "recherche": {
+    "n": 193,
+    "suffisant": 0.8653,
+    "croise": {
+     "trouve_juste": 152,
+     "trouve_faux": 15,
+     "manque_juste": 19,
+     "manque_faux": 7
+    }
+   }
+  },
+  {
+   "run": "serveur_bench200__oracle__P02",
+   "libelle": "Passages de référence (oracle)",
+   "famille": "contrôle",
+   "retenu": false,
+   "n": 193,
+   "reponses": 193,
+   "stricte": 0.7876,
+   "critique": 0.1762,
+   "exact": 0.8031,
+   "complet": 0.8705,
+   "comportement": 0.9171,
+   "par": {
+    "primary_category": {
+     "réponse directe": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "dépend d'une condition": {
+      "n": 60,
+      "stricte": 52,
+      "critique": 4
+     },
+     "négation": {
+      "n": 57,
+      "stricte": 41,
+      "critique": 15
+     },
+     "lecture de tableau": {
+      "n": 61,
+      "stricte": 45,
+      "critique": 14
+     },
+     "plusieurs passages à combiner": {
+      "n": 6,
+      "stricte": 5,
+      "critique": 1
+     },
+     "Autres": {
+      "n": 3,
+      "stricte": 3,
+      "critique": 0
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 20,
+      "stricte": 16,
+      "critique": 4
+     },
+     "ORL, maxillo-faciale": {
+      "n": 31,
+      "stricte": 22,
+      "critique": 8
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 15,
+      "stricte": 11,
+      "critique": 3
+     },
+     "Ophtalmologie": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 13,
+      "stricte": 8,
+      "critique": 5
+     },
+     "Vasculaire": {
+      "n": 12,
+      "stricte": 11,
+      "critique": 0
+     },
+     "Thoracique": {
+      "n": 8,
+      "stricte": 8,
+      "critique": 0
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 31,
+      "stricte": 24,
+      "critique": 4
+     },
+     "Chirurgie plastique": {
+      "n": 13,
+      "stricte": 8,
+      "critique": 5
+     },
+     "Digestif": {
+      "n": 30,
+      "stricte": 26,
+      "critique": 4
+     },
+     "Urologie": {
+      "n": 14,
+      "stricte": 12,
+      "critique": 1
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 26,
+      "stricte": 22,
+      "critique": 4
+     },
+     "moyenne": {
+      "n": 139,
+      "stricte": 112,
+      "critique": 23
+     },
+     "difficile": {
+      "n": 28,
+      "stricte": 18,
+      "critique": 7
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 91,
+      "stricte": 71,
+      "critique": 15
+     },
+     "adulte et enfant": {
+      "n": 52,
+      "stricte": 42,
+      "critique": 9
+     },
+     "non précisé": {
+      "n": 35,
+      "stricte": 29,
+      "critique": 5
+     },
+     "pédiatrie": {
+      "n": 15,
+      "stricte": 10,
+      "critique": 5
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 83,
+      "stricte": 65,
+      "critique": 14
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 56,
+      "stricte": 41,
+      "critique": 13
+     },
+     "association de molécules": {
+      "n": 9,
+      "stricte": 8,
+      "critique": 0
+     },
+     "selon le contexte": {
+      "n": 7,
+      "stricte": 6,
+      "critique": 1
+     },
+     "QCM": {
+      "n": 37,
+      "stricte": 31,
+      "critique": 6
+     },
+     "Autres": {
+      "n": 1,
+      "stricte": 1,
+      "critique": 0
+     }
+    }
+   },
+   "recherche": {
+    "n": 193,
+    "suffisant": 0.9326,
+    "croise": {
+     "trouve_juste": 141,
+     "trouve_faux": 39,
+     "manque_faux": 2,
+     "manque_juste": 11
+    }
+   }
+  }
+ ],
  "bench200": [
   {
    "run": "serveur_bench200__aucune__P02",
@@ -188,13 +928,13 @@
    "libelle": "RAG C8",
    "famille": "RAG",
    "retenu": true,
-   "n": 185,
+   "n": 193,
    "reponses": 193,
-   "stricte": 0.9135,
-   "critique": 0.0432,
-   "exact": 0.9135,
-   "complet": 0.9459,
-   "comportement": 0.9514,
+   "stricte": 0.886,
+   "critique": 0.0674,
+   "exact": 0.886,
+   "complet": 0.9171,
+   "comportement": 0.9275,
    "par": {
     "primary_category": {
      "réponse directe": {
@@ -203,19 +943,19 @@
       "critique": 0
      },
      "dépend d'une condition": {
-      "n": 57,
-      "stricte": 51,
-      "critique": 3
+      "n": 60,
+      "stricte": 53,
+      "critique": 4
      },
      "négation": {
-      "n": 56,
+      "n": 57,
       "stricte": 55,
       "critique": 1
      },
      "lecture de tableau": {
-      "n": 57,
+      "n": 61,
       "stricte": 48,
-      "critique": 4
+      "critique": 8
      },
      "plusieurs passages à combiner": {
       "n": 6,
@@ -250,24 +990,24 @@
       "critique": 0
      },
      "Cardiaque, cardiologie interventionnelle": {
-      "n": 12,
-      "stricte": 12,
+      "n": 13,
+      "stricte": 13,
       "critique": 0
      },
      "Vasculaire": {
-      "n": 11,
+      "n": 12,
       "stricte": 11,
-      "critique": 0
+      "critique": 1
      },
      "Thoracique": {
-      "n": 7,
+      "n": 8,
       "stricte": 7,
-      "critique": 0
+      "critique": 1
      },
      "Gynécologie, obstétrique, sein": {
-      "n": 30,
+      "n": 31,
       "stricte": 28,
-      "critique": 1
+      "critique": 2
      },
      "Chirurgie plastique": {
       "n": 13,
@@ -275,9 +1015,9 @@
       "critique": 0
      },
      "Digestif": {
-      "n": 26,
-      "stricte": 22,
-      "critique": 3
+      "n": 30,
+      "stricte": 23,
+      "critique": 5
      },
      "Urologie": {
       "n": 14,
@@ -287,35 +1027,35 @@
     },
     "difficulty": {
      "facile": {
-      "n": 25,
+      "n": 26,
       "stricte": 25,
       "critique": 0
      },
      "moyenne": {
-      "n": 133,
-      "stricte": 120,
-      "critique": 7
+      "n": 139,
+      "stricte": 121,
+      "critique": 12
      },
      "difficile": {
-      "n": 27,
-      "stricte": 24,
+      "n": 28,
+      "stricte": 25,
       "critique": 1
      }
     },
     "adult_or_pediatric": {
      "adulte": {
-      "n": 86,
+      "n": 91,
       "stricte": 80,
-      "critique": 3
+      "critique": 7
      },
      "adulte et enfant": {
-      "n": 51,
+      "n": 52,
       "stricte": 48,
-      "critique": 1
+      "critique": 2
      },
      "non précisé": {
-      "n": 33,
-      "stricte": 30,
+      "n": 35,
+      "stricte": 32,
       "critique": 1
      },
      "pédiatrie": {
@@ -326,12 +1066,12 @@
     },
     "answer_kind": {
      "molécule": {
-      "n": 81,
+      "n": 83,
       "stricte": 69,
-      "critique": 5
+      "critique": 7
      },
      "pas d'antibioprophylaxie": {
-      "n": 55,
+      "n": 56,
       "stricte": 54,
       "critique": 1
      },
@@ -346,9 +1086,9 @@
       "critique": 1
      },
      "QCM": {
-      "n": 32,
-      "stricte": 31,
-      "critique": 1
+      "n": 37,
+      "stricte": 33,
+      "critique": 4
      },
      "Autres": {
       "n": 1,
@@ -358,12 +1098,12 @@
     }
    },
    "recherche": {
-    "n": 185,
-    "suffisant": 0.6865,
+    "n": 193,
+    "suffisant": 0.658,
     "croise": {
      "trouve_juste": 120,
-     "manque_juste": 49,
-     "manque_faux": 9,
+     "manque_juste": 51,
+     "manque_faux": 15,
      "trouve_faux": 7
     }
    }
@@ -2240,5 +2980,5 @@
    "answer_kind": "Réponse attendue"
   }
  },
- "genere_le": "2026-11-27"
+ "genere_le": "2026-11-28"
 }

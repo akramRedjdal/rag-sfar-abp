@@ -45,7 +45,7 @@ def main() -> None:
     out = Path(__file__).resolve().parent / "donnees_publiques.json"
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"-> {out} ({out.stat().st_size // 1024} Ko) : "
-          f"{len(data['bench200'])} runs benchmark validé, {len(data['bench171'])} benchmark historique, "
+          f"{len(data['bench200'])} runs benchmark de développement, {len(data['bench171'])} benchmark historique, "
           f"{len(data['obs30'])} cas réels, {len(data['champs62'])} questions chiffrées, "
           f"{len(data['campagne']['systemes'])} systèmes et {len(data['campagne']['recherche'])} recherches comparés")
 

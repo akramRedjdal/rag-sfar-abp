@@ -12,7 +12,7 @@ Dossier : `results/03_benchmark_valide_qwen/`
 | LLM seul (sans RAG) | `serveur_bench200__aucune__P02` | 193 | 193/193 | 47 % | 43 % | — |
 | Oracle : fragments de référence en entrée | `serveur_bench200__oracle__P02` | 193 | 193/193 | 79 % | 18 % | — |
 | C10 + CRAG (contexte coupé à 12 000 car.) | `serveur_bench200__timothim_c10_crag__P02` | 193 | 193/193 | 89 % | 7 % | — |
-| RAG C8 + lexique cliniciens (retenu) | `serveur_bench200__timothim_c8__P02` | 193 | 185/185 | 91 % | 4 % | — |
+| RAG C8 + lexique cliniciens (retenu) | `serveur_bench200__timothim_c8__P02` | 193 | 193/193 | 89 % | 7 % | — |
 
 ## Validation externe · 30 cas réels et 62 questions à champs · Qwen 3.8-27b
 

@@ -32,7 +32,7 @@ PROMPT_LABEL = {"P01": "P01 zero-shot", "P02": "P02 few-shot", "P03": "P03 CoT",
                 "PTIM": "PTIM (timothim)"}
 CORPUS_LABEL = {"pymupdf_structure": "PyMuPDF · structure SFAR", "pymupdf_mots": "PyMuPDF · 250 mots",
                 "pdftotext_mots": "pdftotext · 250 mots", "docling_structure": "OCR Docling · titres",
-                "docling_mots": "OCR Docling · 250 mots", "arbre_actes": "Arbre Samuel · actes"}
+                "docling_mots": "OCR Docling · 250 mots", "arbre_actes": "Arbre d'actes (approche arbre)"}
 # sequential single-hue ramp (validated palette, blue 100 -> 650)
 RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0f4a96"]
 
@@ -76,15 +76,15 @@ def scatter(df: pd.DataFrame, path: Path) -> None:
     """Strict success (y) vs critical errors (x): top-left = best and safest."""
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(10, 6.5))
-    fam = lambda r: ("Samuel" if "Samuel" in r.combinaison else "timothim C8" if "timothim" in r.combinaison
+    fam = lambda r: ("approche arbre" if "approche arbre" in r.combinaison else "timothim C8" if "timothim" in r.combinaison
                      else "embedding API" if "mistral-embed" in r.combinaison else "autres")
-    colors = {"autres": "#9aa3b2", "embedding API": "#00b894", "timothim C8": "#f47230", "Samuel": "#257de0"}
+    colors = {"autres": "#9aa3b2", "embedding API": "#00b894", "timothim C8": "#f47230", "approche arbre": "#257de0"}
     for f, c in colors.items():
         d = df[df.apply(fam, axis=1) == f]
         ax.scatter(d["erreurs critiques (juge)"] * 100, d["réussite stricte (juge)"] * 100, s=60, color=c, label=f,
                    edgecolor="white", linewidth=1.5, zorder=3)
     best = df.sort_values("réussite stricte (juge)", ascending=False).head(5)
-    for _, r in pd.concat([best, df[df.combinaison.str.contains("Samuel")]]).drop_duplicates().iterrows():
+    for _, r in pd.concat([best, df[df.combinaison.str.contains("approche arbre")]]).drop_duplicates().iterrows():
         lab = r.combinaison.replace("PyMuPDF · ", "").replace("structure SFAR", "structure") + f" · {r.prompt.split()[0]}"
         ax.annotate(lab, (r["erreurs critiques (juge)"] * 100, r["réussite stricte (juge)"] * 100), fontsize=7.5,
                     xytext=(6, 4), textcoords="offset points", color="#333333")
@@ -130,7 +130,7 @@ def system_rows(juge: str | None) -> pd.DataFrame:
                 r = json.loads(l)
                 if not r.get("erreur") and (r.get("texte") or "").strip():
                     answers[f"ABP-LEG-{r['id']}"] = r["texte"]
-            combo, prompt = "Samuel · sfar-arbre complet", "pipeline Samuel"
+            combo, prompt = "approche arbre · sfar-arbre complet", "pipeline approche arbre"
         else:
             if not (run / "reponses.jsonl").exists():
                 continue
@@ -205,7 +205,7 @@ def main() -> None:
                                                   for m in ("dense", "hybrid", "rerank") for e in ("", " + encadrés")] + ["timothim_c8"]
         piv = piv[[c for c in order if c in piv.columns]]
         heatmap(piv, "Recherche — sufficiency@6 (toutes les preuves requises dans le contexte du LLM)",
-                OUT / "matrice_recherche", note="Sans LLM. Les fiches d'actes (arbre Samuel) réécrivent la source : sous-estimées par cette mesure.")
+                OUT / "matrice_recherche", note="Sans LLM. Les fiches d'actes (approche arbre) reformulent la source : sous-estimées par cette mesure.")
         rm.sort_values("sufficiency@k", ascending=False).to_csv(OUT / "recherche.csv", index=False)
         md += ["## 1. Recherche (sans LLM)", "", "![](_matrice/matrice_recherche.png)", "",
                rm.sort_values("sufficiency@k", ascending=False).to_markdown(index=False, floatfmt=".3f"), ""]
@@ -222,7 +222,7 @@ def main() -> None:
               ("erreurs critiques (juge)", "matrice_systemes_critiques", "Systèmes — erreurs critiques (juge commun v3, plus bas = mieux)")]
              if judged else []):
             piv = sm.pivot_table(index="combinaison", columns="prompt", values=metric)
-            piv = piv[[c for c in list(PROMPT_LABEL.values()) + ["pipeline Samuel"] if c in piv.columns]]
+            piv = piv[[c for c in list(PROMPT_LABEL.values()) + ["pipeline approche arbre"] if c in piv.columns]]
             heatmap(piv, title, OUT / fname)
         md += ["## 2. Systèmes complets", "",
                "Indicateurs automatiques (sans juge) : QCM exacts, « Pas d'ABP » justes, longueur des réponses."

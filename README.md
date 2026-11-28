@@ -54,7 +54,7 @@ chiffrées, et l'analyse des erreurs. Le détail et les licences de chaque briqu
 
 Trois jeux de questions ont servi à l'évaluation :
 
-- un benchmark de 200 questions validées par des médecins, dont 29 reformulations (193 évaluées) ;
+- un benchmark de développement de 200 questions relues par des médecins, dont 29 variantes (193 évaluées) ;
 - 30 cas cliniques réels écrits par un anesthésiste à partir d'observations de consultation ;
 - 62 questions à réponses chiffrées (doses, délais, molécules) écrites par le groupe benchmark du datathon.
 
@@ -62,12 +62,12 @@ Comparaison sur ces trois jeux, avec le même LLM (Qwen 3.8-27B) et le même pro
 
 | Jeu de questions | LLM seul | Système RAG | LLM + passages de référence |
 |---|---|---|---|
-| Benchmark de 200 questions | 47 % | 91 % | 79 % |
+| Benchmark de 200 questions | 47 % | 89 % | 79 % |
 | 30 cas cliniques réels | 53 % | 67 % | 90 % |
 | 62 questions chiffrées | 45 % | 81 % | 82 % |
 
 Sur le benchmark de 200 questions, la part de réponses comportant une erreur dangereuse pour le patient passe de 43 %
-sans RAG à 4 % avec RAG. Sur les 30 cas réels, le LLM seul prend 9 mauvaises décisions, le système RAG une seule.
+sans RAG à 7 % avec RAG. Sur les 30 cas réels, le LLM seul prend 9 mauvaises décisions, le système RAG une seule.
 
 Quand le système RAG échoue, c'est presque toujours parce qu'il ne retrouve pas l'acte chirurgical dans la RFE : le
 clinicien écrit « rhizarthrose » ou « FOGD » là où le guide parle de « chirurgie de la main » ou d'« endoscopie
@@ -133,7 +133,7 @@ Dans `systemes/` et `recherche/`, le nom indique la lecture du PDF et le découp
 | `results/` | `RESULTATS.md` (résumé publié) ; chaque expérience y écrit son dossier : configuration utilisée (`config.yaml`), réponses (`reponses.jsonl`), verdicts du juge |
 | `scripts/` | notation sans LLM, rangement des résultats, génération du résumé |
 | `notebooks/` | démarrage sur le serveur LibreDataHub, étapes de la lecture du PDF |
-| `app/` | application Streamlit de comparaison des méthodes (voir « Application de comparaison ») |
+| `app/` | application Streamlit de comparaison des méthodes et chat clinique (voir « Application de comparaison » et « Chat clinique ») |
 | `external/` | sous-modules git vers les dépôts du moteur C8, de l'approche arbre et de l'évaluateur commun, fixés sur les commits utilisés (`external/README.md`) |
 
 ## Données
@@ -145,7 +145,7 @@ expériences, il faut les placer ainsi :
 |---|---|
 | `data/rfe-3.1/source_integrale/guide_integral.pdf` | RFE SFAR Antibioprophylaxie V3.1 |
 | `data/rfe-3.1/manifest.json` | découpage du guide en blocs (pages, spécialité, population) |
-| `data/benchmark/questions_validated.jsonl` | benchmark de 200 questions validées |
+| `data/benchmark/questions_validated.jsonl` | benchmark de développement de 200 questions relues |
 | `data/benchmark/questions_enriched_draft.jsonl` | benchmark historique enrichi (171 questions), source des exemples du prompt P02 |
 | `data/benchmark/externe/observations_abp.jsonl` et `observations_abp_regles.json` | 30 cas réels et leur grille de correction |
 | `data/benchmark/externe/tous_abp.jsonl` | 62 questions chiffrées |
@@ -204,8 +204,8 @@ read -s MISTRAL_API_KEY && export MISTRAL_API_KEY
 
 ## Application de comparaison
 
-`app/` contient une application Streamlit qui compare les méthodes : un onglet par jeu de questions (benchmark validé,
-30 cas réels, 62 questions chiffrées), un onglet pour le choix des composants, avec des tableaux et des graphiques
+`app/` contient une application Streamlit qui compare les méthodes : une page par jeu de questions (benchmark de développement,
+30 cas réels, 62 questions chiffrées), une page pour le choix des composants, avec des tableaux et des graphiques
 par méthode, par type de question et par spécialité.
 
 ```bash
@@ -218,7 +218,7 @@ Elle fonctionne en deux modes :
 - public : elle lit `app/donnees_publiques.json`, qui ne contient que des chiffres agrégés (taux et effectifs par
   méthode et par groupe de questions ; les groupes de moins de 5 questions sont regroupés). C'est la version publiée ;
 - local : si `results/` et `data/` sont présents, dans ce dépôt ou dans le dossier indiqué par `SFAR_RACINE`, les
-  chiffres sont recalculés et un onglet de plus permet de parcourir chaque question, la réponse de chaque méthode,
+  chiffres sont recalculés et une page supplémentaire permet de parcourir chaque question, la réponse de chaque méthode,
   l'avis du juge et les passages envoyés au LLM. Ce contenu reste sur la machine.
 
 Après de nouvelles expériences, `python3 app/construire_donnees.py` (ou `--racine <dossier>` si les résultats sont
@@ -226,6 +226,35 @@ ailleurs) met à jour le fichier des chiffres agrégés.
 
 Pour la publier sur Streamlit Community Cloud : nouveau déploiement depuis ce dépôt, branche `main`, fichier
 `app/streamlit_app.py`. Les dépendances sont lues dans `app/requirements.txt`.
+
+## Chat clinique
+
+La page « Assistant RFE » de l'application (ou `app/chat.py` en plein écran) répond aux questions d'antibioprophylaxie à partir
+de la RFE. Il n'apparaît qu'en local, quand la RFE (voir « Données ») et les dépendances de la recherche sont présentes.
+
+À chaque message :
+
+1. le message est trié. Salutation, remerciement, message hors sujet ou inapproprié (intention de nuire) reçoivent une
+   réponse automatique fixe, sans recherche ni antibioprophylaxie. Les cas évidents sont reconnus sans LLM, les autres
+   par le LLM. Un message d'idées suicidaires renvoie vers le 3114 ;
+2. pour une question d'antibioprophylaxie, la recherche C8 porte sur les messages du clinicien et retrouve les
+   passages, puis le LLM répond en les citant. Si la conduite dépend d'un élément non donné (allergie, âge, poids,
+   geste exact, colonisation…), il le demande d'abord ; après deux questions, il répond par cas.
+
+```bash
+pip install -e ".[dense]"
+read -s MISTRAL_API_KEY && export MISTRAL_API_KEY      # pour l'API Mistral ; ou saisie dans l'application
+streamlit run app/streamlit_app.py --server.address localhost
+```
+
+Le LLM se choisit dans les réglages de l’assistant : API Mistral, Ollama en local, ou tout serveur compatible OpenAI. Le premier
+message calcule les vecteurs des fiches (environ 100 s sur processeur), gardés ensuite dans `data/rfe-3.1/cache/`.
+Un petit modèle local (Mistral 7B sur processeur) est lent (plusieurs minutes par message) et suit mal les consignes :
+l'API Mistral ou un modèle de la taille de Qwen 3.8-27B donnent de meilleurs résultats.
+
+Le chat reprend la recherche C8 du système évalué, avec un prompt dérivé de P02. Les demandes de précision et le dialogue
+sur plusieurs messages n'ont pas été évalués sur les benchmarks. Prototype de recherche, non destiné
+à la décision clinique.
 
 ## Limites
 
