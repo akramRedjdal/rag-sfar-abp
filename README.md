@@ -60,7 +60,7 @@ Trois jeux de questions ont servi à l'évaluation :
 
 Comparaison sur ces trois jeux, avec le même LLM (Qwen 3.8-27B) et le même prompt :
 
-| Jeu de questions | LLM seul | Système RAG | LLM + passages de référence |
+| Jeu de questions | LLM seul | Système RAG | Oracle¹ |
 |---|---|---|---|
 | Benchmark de 200 questions | 47 % | 89 % | 79 % |
 | 30 cas cliniques réels | 53 % | 67 % | 90 % |
@@ -74,7 +74,7 @@ clinicien écrit « rhizarthrose » ou « FOGD » là où le guide parle de « c
 digestive haute ». Le système répond alors qu'il ne trouve pas l'information. Il n'a donné aucune mauvaise molécule
 sur les cas réels.
 
-La colonne « passages de référence » donne au LLM le passage de la RFE attendu pour chaque question. Sur le benchmark,
+¹ **Oracle (passages de référence)** pour le benchmark et les cas cliniques. Le LLM reçoit les extraits attendus. Pour les 62 questions à champs, **Oracle approché (C8 guidé par la rubrique)** désigne une recherche guidée par la localisation de la réponse dans la RFE. Sur le benchmark,
 elle fait moins bien que le système RAG : le passage seul, sans les en-têtes du tableau ni l'encadré allergie, ne
 suffit pas au LLM.
 
@@ -99,7 +99,7 @@ contiennent les questions et les réponses, qui ne sont pas distribuables.
 Chaque résultat du tableau ci-dessus correspond à un fichier de `configs/`. Les noms suivent le schéma
 `<jeu de questions>__<méthode de recherche>__<prompt>`.
 
-| Jeu de questions | LLM seul | Système RAG (C8) | Passages de référence |
+| Jeu de questions | LLM seul | Système RAG (C8) | Oracle¹ |
 |---|---|---|---|
 | Benchmark de 200 questions | `serveur/5_bench200__aucune__P02.yaml` | `serveur/3_bench200__timothim_c8__P02.yaml` | `serveur/5_bench200__oracle__P02.yaml` |
 | 30 cas cliniques réels | `externe/obs30__aucune__P02.yaml` | `externe/obs30__timothim_c8__P02.yaml` | `externe/obs30__oracle__P02.yaml` |
@@ -210,7 +210,7 @@ par méthode, par type de question et par spécialité.
 
 ```bash
 pip install -r app/requirements.txt
-streamlit run app/streamlit_app.py
+streamlit run app/streamlit_app.py --server.address 127.0.0.1
 ```
 
 Elle fonctionne en deux modes :
@@ -221,6 +221,8 @@ Elle fonctionne en deux modes :
   chiffres sont recalculés et une page supplémentaire permet de parcourir chaque question, la réponse de chaque méthode,
   l'avis du juge et les passages envoyés au LLM. Ce contenu reste sur la machine.
 
+Lorsque le serveur écoute sur localhost, il détecte aussi le dossier voisin `rag-sfar-abp-Datathon`. Dans **Espace local → Parcourir les questions**, sélectionner **30 cas réels**, puis une ligne pour relire les réponses.
+
 Après de nouvelles expériences, `python3 app/construire_donnees.py` (ou `--racine <dossier>` si les résultats sont
 ailleurs) met à jour le fichier des chiffres agrégés.
 
@@ -230,7 +232,7 @@ Pour la publier sur Streamlit Community Cloud : nouveau déploiement depuis ce d
 ## Chat clinique
 
 La page « Assistant RFE » de l'application (ou `app/chat.py` en plein écran) répond aux questions d'antibioprophylaxie à partir
-de la RFE. Il n'apparaît qu'en local, quand la RFE (voir « Données ») et les dépendances de la recherche sont présentes.
+de la RFE. La page est visible dans le menu de toutes les installations. Le dialogue nécessite la RFE (voir « Données ») et les dépendances C8.
 
 À chaque message :
 

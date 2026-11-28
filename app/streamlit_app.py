@@ -27,8 +27,19 @@ import graphiques as G  # noqa: E402
 import onglet_chat  # noqa: E402
 import interface  # noqa: E402
 
-RACINE = Path(os.environ.get("SFAR_RACINE", ICI.parent)).resolve()
-LOCAL = (RACINE / "results" / "03_benchmark_valide_qwen").exists()
+def racine_resultats() -> Path:
+    if os.environ.get("SFAR_RACINE"):
+        return Path(os.environ["SFAR_RACINE"]).expanduser().resolve()
+    depot = ICI.parent
+    if not (depot / "results" / D.BENCH200[0][0]).is_dir():
+        voisin = depot.parent / "rag-sfar-abp-Datathon"
+        if st.get_option("server.address") in {"127.0.0.1", "localhost", "::1"} and (voisin / "results" / D.BENCH200[0][0]).is_dir():
+            return voisin
+    return depot
+
+
+RACINE = racine_resultats()
+LOCAL = (RACINE / "results" / D.BENCH200[0][0]).is_dir()
 
 st.set_page_config(page_title="RAG SFAR · comparaison des méthodes", page_icon="💊", layout="wide")
 
@@ -207,10 +218,10 @@ def guide() -> None:
             "Pour mesurer ce qu'apporte le RAG, le même LLM et le même prompt sont testés dans trois conditions :\n\n"
             "- **LLM seul** : aucun passage. C'est la borne basse.\n"
             "- **RAG C8** : les passages retrouvés par C8.\n"
-            "- **Oracle** : on donne directement au LLM le passage de référence attendu pour chaque question. "
+            "- **Oracle (passages de référence)** : on donne directement au LLM le passage de référence attendu pour chaque question. "
             "C'est la borne haute de la recherche : une recherche parfaite.\n\n"
-            "Pour les 62 questions chiffrées, il n'existe pas de passage de référence : l'oracle y est approché "
-            "par C8 guidé par l'emplacement de la réponse dans la RFE (chapitre, recommandation).\n\n"
+            "Pour les 62 questions chiffrées, il n'existe pas de passage de référence : l’Oracle approché utilise la recherche C8 "
+            "guidée par l'emplacement de la réponse dans la RFE (chapitre, recommandation).\n\n"
             f"L'[approche arbre]({LIENS['arbre']}), développée par un autre membre de l'équipe, parcourt un arbre "
             "d'actes chirurgicaux au lieu de chercher dans le texte.")
 
@@ -242,7 +253,7 @@ def synthese() -> None:
     tx = lambda l, num, den="n": (l[num] / l[den]) if l else None  # noqa: E731
     mesures = st.columns(3)
     for col, methode, libelle in zip(mesures, ("aucune", "timothim_c8", "oracle"),
-                                    ("LLM seul", "RAG C8 · méthode retenue", "Oracle · passages de référence")):
+                                    ("LLM seul", "RAG C8 · méthode retenue", "Oracle (passages de référence)")):
         resultat = b[methode]
         col.metric(libelle, pct(resultat and resultat["stricte"]))
     st.caption(f"Réussite stricte sur les {communs[0]['n']} questions jugées pour les quatre méthodes." if communs
@@ -263,17 +274,19 @@ def synthese() -> None:
          "Passages de référence": tx(c["oracle_section"], "ok")},
     ])
     tableau(vue, {"Jeu de questions": "Jeu de questions", "Mesure": "Mesure", "LLM seul": "LLM seul",
-                  "RAG C8": "RAG C8 (retenu)", "Passages de référence": "Oracle (passages de référence)"},
+                  "RAG C8": "RAG C8 (retenu)", "Passages de référence": "Oracle¹"},
             pourcent=["LLM seul", "RAG C8", "Passages de référence"])
+    st.caption("¹ Oracle (passages de référence) sur le benchmark et les cas réels. "
+               "Oracle approché (C8 guidé par la rubrique) sur les 62 questions chiffrées.")
     st.markdown(
         "- Sur le benchmark, les erreurs dangereuses passent de "
         f"{pct(b['aucune'] and b['aucune']['critique'])} sans RAG à {pct(b['timothim_c8'] and b['timothim_c8']['critique'])} avec RAG.\n"
         "- Sur les 30 cas réels, le RAG ne se trompe presque jamais de molécule ; quand il échoue, il s'abstient, "
         "faute d'avoir retrouvé l'acte (le clinicien n'emploie pas les mots du guide).\n"
-        "- L'oracle (passages de référence seuls) fait moins bien que le RAG sur le benchmark : sans les en-têtes du tableau "
+        "- L’Oracle (passages de référence) fait moins bien que le RAG sur le benchmark : sans les en-têtes du tableau "
         "ni l'encadré allergie, le passage ne suffit pas au LLM.\n"
-        "- Pour les 62 questions chiffrées, il n'existe pas de passage de référence : l'oracle y est approché par "
-        "la recherche C8 guidée par l'emplacement de la réponse dans la RFE.")
+        "- Pour les 62 questions chiffrées, il n'existe pas de passage de référence : l’Oracle approché utilise la recherche C8 "
+        "guidée par l'emplacement de la réponse dans la RFE.")
 
 # ----------------------------------------------------------------------------- 2. benchmark de développement
 
@@ -614,13 +627,9 @@ pages = {
         st.Page(composants, title="Choix des composants", icon=":material/tune:"),
     ],
 }
-outils = []
-if onglet_chat.disponible():
-    outils.append(st.Page(onglet_chat.afficher, title="Assistant RFE", icon=":material/chat:", url_path="chat"))
+pages["Assistant"] = [st.Page(onglet_chat.afficher, title="Assistant RFE", icon=":material/chat:", url_path="chat")]
 if LOCAL:
-    outils.append(st.Page(explorateur, title="Parcourir les questions", icon=":material/search:"))
-if outils:
-    pages["Espace local"] = outils
+    pages["Espace local"] = [st.Page(explorateur, title="Parcourir les questions", icon=":material/search:")]
 pages["Documentation"] = [st.Page(guide, title="Guide de lecture", icon=":material/menu_book:")]
 
 page = st.navigation(pages, expanded=True)

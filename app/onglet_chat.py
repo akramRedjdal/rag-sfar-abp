@@ -36,7 +36,8 @@ ETIQUETTES = {"question": "Demande de précision", "reponse": "Réponse", "conve
 
 def disponible() -> bool:
     """Vrai si la RFE et les dépendances de la recherche C8 sont présentes (sans les importer)."""
-    if not (RACINE / "data" / "rfe-3.1" / "manifest.json").exists():
+    data = RACINE / "data" / "rfe-3.1"
+    if not (data / "manifest.json").is_file() or not (data / "pages_md" / "page_001.md").is_file():
         return False
     return all(importlib.util.find_spec(m) for m in ("sentence_transformers", "rag_sfar", "openai"))
 
@@ -78,10 +79,17 @@ def _message(m: dict, index: int) -> None:
 
 
 def afficher() -> None:
-    from sfar_rag import chat as C
-
     interface.entete("RFE SFAR · Antibioprophylaxie V3.1", "Assistant RFE",
                      "Décrivez l’intervention et le contexte du patient pour interroger le guide d’antibioprophylaxie.")
+    if not disponible():
+        st.info("Le chat C8 nécessite le corpus de la RFE et le moteur de recherche. "
+                "Cette installation affiche uniquement les résultats agrégés.")
+        st.link_button("Consulter le guide SFAR", GUIDE, icon=":material/menu_book:")
+        st.markdown(f"[Ouvrir les instructions du chat local]({interface.DEPOT}#chat-clinique)")
+        return
+
+    from sfar_rag import chat as C
+
     st.caption("Prototype de recherche, non destiné à la décision clinique. Relisez toujours les passages cités.")
     with st.container(horizontal=True, horizontal_alignment="left"):
         reglages = st.empty()

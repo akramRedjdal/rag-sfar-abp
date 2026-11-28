@@ -10,7 +10,7 @@ Dossier : `results/03_benchmark_valide_qwen/`
 | Configuration | Run | Réponses | Jugés | Réussite stricte | Erreurs critiques | Sans LLM |
 |---|---|---|---|---|---|---|
 | LLM seul (sans RAG) | `serveur_bench200__aucune__P02` | 193 | 193/193 | 47 % | 43 % | — |
-| Oracle : fragments de référence en entrée | `serveur_bench200__oracle__P02` | 193 | 193/193 | 79 % | 18 % | — |
+| Oracle (passages de référence) | `serveur_bench200__oracle__P02` | 193 | 193/193 | 79 % | 18 % | — |
 | C10 + CRAG (contexte coupé à 12 000 car.) | `serveur_bench200__timothim_c10_crag__P02` | 193 | 193/193 | 89 % | 7 % | — |
 | RAG C8 + lexique cliniciens (retenu) | `serveur_bench200__timothim_c8__P02` | 193 | 193/193 | 89 % | 7 % | — |
 
@@ -24,10 +24,10 @@ Dossier : `results/04_validation_externe/`
 | C10 + P02 (contexte 30 000 car.) | `externe_obs30__c10__P02` | 30 | — | — | — | 21 correctes · 1 fausses · 8 abstentions |
 | C10, protocole production (sans raisonnement) | `externe_obs30__c10__production` | 30 | 30/30 | 0 % | 70 % | 8 correctes · 3 fausses · 19 abstentions |
 | MD-RAG (run externe) | `externe_obs30__mdrag` | 30 | — | — | — | 18 correctes · 12 fausses · 0 abstentions |
-| 30 cas · oracle (citation de référence) | `externe_obs30__oracle__P02` | 30 | 0/30 | — | — | 27 correctes · 2 fausses · 1 abstentions |
+| 30 cas · Oracle (passages de référence) | `externe_obs30__oracle__P02` | 30 | 0/30 | — | — | 27 correctes · 2 fausses · 1 abstentions |
 | 30 cas · RAG C8 (retenu) | `externe_obs30__timothim_c8__P02` | 30 | 30/30 | 37 % | 37 % | 20 correctes · 1 fausses · 9 abstentions |
 | 62 questions · LLM seul (sans RAG) | `externe_tous_abp__aucune` | 62 | — | — | — | 28/62 justes · 0 dangereuses |
-| 62 questions · oracle approché (C8 guidé par la source) | `externe_tous_abp__oracle_section` | 62 | — | — | — | 51/62 justes · 0 dangereuses |
+| 62 questions · Oracle approché (C8 guidé par la rubrique) | `externe_tous_abp__oracle_section` | 62 | — | — | — | 51/62 justes · 0 dangereuses |
 | RAG C8 · 62 questions à champs | `externe_tous_abp__timothim_c8` | 63 | — | — | — | 50/62 justes · 0 dangereuses |
 
 ## Benchmark historique (171 questions) · Qwen 3.8-27b
