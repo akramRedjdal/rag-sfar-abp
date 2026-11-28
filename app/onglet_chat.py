@@ -72,12 +72,19 @@ def _corpus() -> Path:
             data = Path(snapshot_download(
                 repo_id=os.environ["SFAR_DATASET"], repo_type="dataset",
                 token=os.environ["SFAR_DATASET_TOKEN"],
-                allow_patterns=["manifest.json", "pages_md/page_*.md"],
+                # le PDF est facultatif : s'il est dans le dataset, les citations montrent la page du guide
+                allow_patterns=["manifest.json", "pages_md/page_*.md", "guide_integral.pdf",
+                                "source_integrale/guide_integral.pdf"],
             ))
         except Exception as exc:
             raise RuntimeError("Accès au corpus impossible. Vérifiez le dataset privé et son jeton de lecture dans Streamlit.") from exc
         if not (data / "manifest.json").is_file() or not (data / "pages_md" / "page_001.md").is_file():
             raise RuntimeError("Le dataset doit contenir manifest.json et le dossier pages_md à sa racine.")
+        from sfar_rag import guide_pdf
+        for pdf in (data / "guide_integral.pdf", data / "source_integrale" / "guide_integral.pdf"):
+            if pdf.is_file():
+                guide_pdf.utiliser(pdf)
+                break
     return data
 
 
@@ -100,7 +107,7 @@ def _exemples_p02():
 
 
 def _pdf_statique() -> str | None:
-    """Copie locale du PDF de la RFE dans app/static/ (servie par Streamlit, ignorée par git), ou None."""
+    """Copie du PDF de la RFE dans app/static/ (servie par Streamlit, ignorée par git), ou None sans PDF."""
     from sfar_rag import guide_pdf
     if not guide_pdf.disponible():
         return None
@@ -122,9 +129,10 @@ def _page_du_guide(texte: str, source: str) -> tuple[int | None, str]:
     if page is None:
         return None, ""
     lien = _pdf_statique()
-    surligne = guide_pdf.pdf_surligne(texte, source, Path(__file__).with_name("static") / "surligne")[1]
-    if surligne:   # copie du guide avec le passage surligné, servie par Streamlit
-        lien = f"app/static/surligne/{surligne.name}"
+    if lien:       # copie du guide avec le passage surligné, servie par Streamlit
+        surligne = guide_pdf.pdf_surligne(texte, source, Path(__file__).with_name("static") / "surligne")[1]
+        if surligne:
+            lien = f"app/static/surligne/{surligne.name}"
     morceaux = []
     if png:
         morceaux.append(f'<img class="page-guide" alt="Extrait de la page {page} du guide, passage surligné" '
@@ -146,13 +154,21 @@ def _details(m: dict) -> None:
         for etiquette, titre, page, texte in m["passages"]:
             from sfar_rag import guide_pdf
             exacte, copie = (guide_pdf.pdf_surligne(texte, page, Path(__file__).with_name("static") / "surligne")
-                             if guide_pdf.disponible() else (None, None))
+                             if lien else (guide_pdf.localiser(texte, page)[0] if guide_pdf.disponible() else None, None))
             if exacte and lien:
                 cible = f"app/static/surligne/{copie.name}" if copie else lien
                 st.markdown(f"**[{etiquette}]** {titre} · [page {exacte} du guide, passage surligné]({cible}#page={exacte})")
             else:
                 st.markdown(f"**[{etiquette}]** {titre} · {page}")
             st.caption(texte[:1500] + ("…" if len(texte) > 1500 else ""))
+
+
+def _passage_html(texte: str) -> str:
+    """Texte d'un passage en HTML lisible : les tableaux Markdown des fiches deviennent de vrais tableaux. Le HTML
+    éventuellement présent dans le texte est échappé (html=False)."""
+    if "| --- |" in texte:
+        return MarkdownIt("commonmark", {"html": False}).enable("table").render(texte)
+    return html.escape(texte)
 
 
 def _reponse_avec_sources(m: dict, index: int) -> None:
@@ -198,7 +214,7 @@ def _reponse_avec_sources(m: dict, index: int) -> None:
             f'<div popover="auto" id="{cible}" class="extrait-rfe" role="dialog" aria-labelledby="{cible}-titre">'
             f'<strong id="{cible}-titre">Passage [{ref}]</strong>'
             f'<button type="button" popovertarget="{cible}" popovertargetaction="hide">Fermer</button>'
-            f'<p>{position}</p>{guide}<div class="texte-rfe">{html.escape(extrait)}</div></div>'
+            f'<p>{position}</p>{guide}<div class="texte-rfe">{_passage_html(extrait)}</div></div>'
         )
     st.html('<div class="reponse-rfe">' + reponse + '</div>' + "".join(panneaux))
 

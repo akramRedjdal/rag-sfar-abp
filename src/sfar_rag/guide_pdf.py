@@ -14,6 +14,14 @@ PROJECT = Path(__file__).resolve().parents[2]
 PDF = PROJECT / "data" / "rfe-3.1" / "source_integrale" / "guide_integral.pdf"
 
 
+def utiliser(chemin: Path) -> None:
+    """Change le PDF utilisé (par exemple celui téléchargé avec le corpus en ligne) et vide les caches."""
+    global PDF
+    PDF = Path(chemin)
+    for fonction in (_doc, localiser, zones_ciblees, extrait_png):
+        fonction.cache_clear()
+
+
 def disponible() -> bool:
     return PDF.exists()
 
