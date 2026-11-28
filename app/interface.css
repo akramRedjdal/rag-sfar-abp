@@ -156,3 +156,32 @@
 .doc-verdict i { width: .7rem; height: .7rem; background: #25796d; border-radius: 50%; }
 .doc-abstention i { background: #fff; border: 2px solid #778299; }
 .doc-incorrect i { background: #b64131; border-radius: 2px; }
+
+.citation-rfe, .extrait-rfe button {
+  font: inherit;
+  font-weight: 600;
+  color: #174e69;
+  background: #e9f4f5;
+  border: 1px solid #a3c8cc;
+  border-radius: .4rem;
+  cursor: pointer;
+  padding: .05em .4em;
+}
+.citation-rfe:hover, .extrait-rfe button:hover { background: #d2e9eb; }
+.extrait-rfe {
+  margin: auto;
+  box-sizing: border-box;
+  width: min(38rem, calc(100vw - 2rem));
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: 1.4rem;
+  color: #172b43;
+  background: white;
+  border: 1px solid #a3c8cc;
+  border-radius: .8rem;
+  box-shadow: 0 .8rem 3rem #172b4333;
+}
+.extrait-rfe::backdrop { background: #172b4350; }
+.extrait-rfe button { float: right; }
+.extrait-rfe p { clear: both; margin: .8rem 0; font-weight: 600; }
+.texte-rfe { white-space: pre-wrap; overflow-wrap: anywhere; }

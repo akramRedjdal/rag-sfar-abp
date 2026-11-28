@@ -1,12 +1,15 @@
 """Interface de dialogue avec la RFE locale ou hébergée dans un dataset privé."""
 from __future__ import annotations
 
+import html
 import importlib.util
 import os
+import re
 import sys
 from pathlib import Path
 
 import streamlit as st
+from markdown_it import MarkdownIt
 
 import interface
 
@@ -40,9 +43,9 @@ def disponible() -> bool:
     return bool(corpus) and all(importlib.util.find_spec(m) for m in ("sentence_transformers", "rag_sfar", "openai"))
 
 
-@st.cache_resource(show_spinner="Préparation de la recherche C8 : environ 100 s au premier lancement, "
-                                "quelques secondes ensuite…")
-def _recherche():
+@st.cache_resource(show_spinner=False)
+def _recherche(_progression):
+    _progression("Ouverture du guide SFAR…")
     from sfar_rag import chat as C
     data = _corpus_local()
     if data is None:
@@ -58,7 +61,7 @@ def _recherche():
             raise RuntimeError("Accès au corpus impossible. Vérifiez le dataset privé et son jeton de lecture dans Streamlit.") from exc
         if not (data / "manifest.json").is_file() or not (data / "pages_md" / "page_001.md").is_file():
             raise RuntimeError("Le dataset doit contenir manifest.json et le dossier pages_md à sa racine.")
-    return C.construire_c8(data=data)
+    return C.construire_c8(data=data, progression=_progression)
 
 
 @st.cache_data(show_spinner=False)
@@ -77,6 +80,46 @@ def _details(m: dict) -> None:
             st.caption(texte[:1500] + ("…" if len(texte) > 1500 else ""))
 
 
+def _reponse_avec_sources(m: dict, index: int) -> None:
+    passages = {p[0]: p for p in m.get("passages", [])}
+    cites = {}
+
+    def bouton(match):
+        ref = match.group(1)
+        if ref not in passages:
+            return match.group()
+        cible = f"source-{index}-{ref}"
+        cites[ref] = cible
+        return (f'<button class="citation-rfe" type="button" popovertarget="{cible}" '
+                f'aria-label="Lire le passage {ref}">[{ref}]</button>')
+
+    def rendre_texte(renderer, tokens, idx, options, env):
+        return re.sub(r"\[(S[0-9]+)\]", bouton, html.escape(tokens[idx].content))
+
+    md = MarkdownIt("commonmark", {"html": False})
+    md.add_render_rule("text", rendre_texte)
+    reponse = md.render(m["content"])
+    if not cites:
+        st.markdown(m["content"])
+        return
+
+    panneaux = []
+    for ref, cible in cites.items():
+        _, rubrique, page, extrait = passages[ref]
+        pagination = re.fullmatch(r"p(\d+)(?:-(\d+))?", page or "")
+        if pagination:
+            debut, fin = pagination.groups()
+            page = f"pages {debut} à {fin}" if fin and fin != debut else f"page {debut}"
+        position = " · ".join(html.escape(v) for v in (rubrique, page) if v)
+        panneaux.append(
+            f'<div popover="auto" id="{cible}" class="extrait-rfe" role="dialog" aria-labelledby="{cible}-titre">'
+            f'<strong id="{cible}-titre">Passage [{ref}]</strong>'
+            f'<button type="button" popovertarget="{cible}" popovertargetaction="hide">Fermer</button>'
+            f'<p>{position}</p><div class="texte-rfe">{html.escape(extrait)}</div></div>'
+        )
+    st.html('<div class="reponse-rfe">' + reponse + '</div>' + "".join(panneaux))
+
+
 def _message(m: dict, index: int) -> None:
     assistant = m["role"] == "assistant"
     with st.container(key=f"tour_{m['role']}_{index}"):
@@ -85,9 +128,11 @@ def _message(m: dict, index: int) -> None:
                 st.caption("Assistant RFE · " + ETIQUETTES.get(m.get("type"), "Réponse"))
             else:
                 st.caption("Vous")
-            st.markdown(m["content"])
             if assistant:
+                _reponse_avec_sources(m, index)
                 _details(m)
+            else:
+                st.markdown(m["content"])
 
 
 def afficher() -> None:
@@ -172,9 +217,26 @@ def afficher() -> None:
         return
     _message(msgs[-1], len(msgs) - 1)
     with st.chat_message("assistant", avatar=LOGO_SFAR):
-        with st.spinner("Recherche dans la RFE et réponse…"):
+        suivi = st.empty()
+
+        def progression(libelle, fraction=None):
+            if fraction is None:
+                suivi.info(libelle)
+            else:
+                suivi.progress(fraction, text=libelle)
+
+        try:
+            with st.spinner("Au premier démarrage, la préparation du guide peut prendre quelques minutes."):
+                c8 = _recherche(progression)
+        except Exception as e:
+            msgs.pop()
+            st.error(f"Assistant indisponible : {e}")
+            return
+        finally:
+            suivi.empty()
+
+        with st.spinner("Recherche dans la RFE et rédaction de la réponse…"):
             try:
-                c8 = _recherche()
                 echange = [{"role": m["role"], "content": m["content"], "type": m.get("type")} for m in msgs]
                 tour = C.repondre(c8, C.client_llm(fournisseur, base_url, cle), modele, echange,
                                   temperature=temperature, exemples=_exemples_p02())

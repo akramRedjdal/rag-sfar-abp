@@ -68,15 +68,34 @@ FORCER = ("Tu as déjà posé assez de questions : réponds maintenant au format
 class _EmbedderEnCache:
     """Enveloppe d'un embedder : les vecteurs des fiches sont gardés sur disque (le calcul prend ~100 s sur CPU)."""
 
-    def __init__(self, inner, nom: str):
+    def __init__(self, inner, nom: str, progression=None):
         self._inner, self._nom = inner, nom
+        self._progression = progression
 
     def embed_documents(self, texts, batch_size: int = 32):
         h = hashlib.sha256(("\n\x00".join(texts) + self._nom).encode("utf-8")).hexdigest()[:16]
         f = CACHE / f"c8_vecteurs_{h}.npy"
+        progression, self._progression = self._progression, None
         if f.exists():
-            return np.load(f)
-        vecs = self._inner.embed_documents(texts, batch_size=batch_size)
+            if progression:
+                progression("Chargement des passages déjà indexés…")
+            vecs = np.load(f)
+            if progression:
+                progression("Préparation du classement des passages…")
+            return vecs
+        if progression and texts:
+            total = len(texts)
+            lots = []
+            progression(f"Indexation du guide · 0 / {total} passages", 0.0)
+            for debut in range(0, total, batch_size):
+                lot = texts[debut:debut + batch_size]
+                lots.append(self._inner.embed_documents(lot, batch_size=batch_size))
+                fait = debut + len(lot)
+                progression(f"Indexation du guide · {fait} / {total} passages", fait / total)
+            vecs = np.concatenate(lots)
+            progression("Préparation du classement des passages…")
+        else:
+            vecs = self._inner.embed_documents(texts, batch_size=batch_size)
         CACHE.mkdir(parents=True, exist_ok=True)
         np.save(f, vecs)
         return vecs
@@ -85,7 +104,7 @@ class _EmbedderEnCache:
         return getattr(self._inner, name)
 
 
-def construire_c8(k: int = 8, data: Path = DATA):
+def construire_c8(k: int = 8, data: Path = DATA, progression=None):
     """Recherche C8 (configuration du système retenu) sur les fiches de la RFE V3.1."""
     import rag_sfar.retrieval.embedder as E
 
@@ -93,7 +112,12 @@ def construire_c8(k: int = 8, data: Path = DATA):
     from sfar_rag.retrieval import engine as X
 
     origine = E.build_embedder
-    E.build_embedder = lambda *a, **kw: _EmbedderEnCache(origine(*a, **kw), str(a) + str(kw))
+    def creer_embedder(*a, **kw):
+        if progression:
+            progression("Chargement du modèle de recherche…")
+        return _EmbedderEnCache(origine(*a, **kw), str(a) + str(kw), progression)
+
+    E.build_embedder = creer_embedder
     try:
         return X.TimothimC8(load_rfe_blocks(data / "manifest.json", data / "pages_md"), DENSE, RERANKER, final_top_k=k)
     finally:
