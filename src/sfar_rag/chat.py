@@ -90,12 +90,12 @@ class _EmbedderEnCache:
         if progression and texts:
             total = len(texts)
             lots = []
-            progression(f"Indexation du guide · 0 / {total} passages", 0.0)
+            progression(f"Indexation du guide · 0 / {total} passages (une seule fois, au lancement)", 0.0)
             for debut in range(0, total, batch_size):
                 lot = texts[debut:debut + batch_size]
                 lots.append(self._inner.embed_documents(lot, batch_size=batch_size))
                 fait = debut + len(lot)
-                progression(f"Indexation du guide · {fait} / {total} passages", fait / total)
+                progression(f"Indexation du guide · {fait} / {total} passages (une seule fois, au lancement)", fait / total)
             vecs = np.concatenate(lots)
             progression("Préparation du classement des passages…")
         else:
