@@ -690,12 +690,12 @@ PAGES = {
     "observations": st.Page(observations, title="30 cas simulés", icon=":material/folder_open:"),
     "questions": st.Page(questions_chiffrees, title="62 questions chiffrées", icon=":material/calculate:"),
     "composants": st.Page(composants, title="Choix des composants", icon=":material/tune:"),
-    "chat": st.Page(onglet_chat.afficher, title="Assistant RFE", icon=":material/chat:", url_path="chat"),
+    "chat": st.Page(onglet_chat.afficher, title="Assistant RFE (chatbot)", icon=":material/chat:", url_path="chat"),
     "explorateur": st.Page(explorateur, title="Parcourir les questions", icon=":material/search:"),
     "guide": st.Page(guide, title="Guide de lecture", icon=":material/menu_book:"),
 }
 pages = {"Tableau de bord": [PAGES[k] for k in ("synthese", "benchmark", "observations", "questions", "composants")],
-         "Assistant": [PAGES["chat"]]}
+         "Assistant (chatbot)": [PAGES["chat"]]}
 if LOCAL:
     pages["Espace local"] = [PAGES["explorateur"]]
 pages["Documentation"] = [PAGES["guide"]]

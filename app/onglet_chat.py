@@ -235,7 +235,7 @@ def _message(m: dict, index: int) -> None:
 
 
 def afficher() -> None:
-    interface.entete("RFE SFAR · Antibioprophylaxie V3.1", "Assistant RFE",
+    interface.entete("RFE SFAR · Antibioprophylaxie V3.1", "Assistant RFE (chatbot)",
                      "Décrivez l’intervention et le contexte du patient pour interroger le guide d’antibioprophylaxie.")
     if not disponible():
         st.info("Le chat C8 nécessite le corpus de la RFE et le moteur de recherche. "
