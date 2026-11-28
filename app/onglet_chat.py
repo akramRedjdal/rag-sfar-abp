@@ -99,17 +99,21 @@ def _reponse_avec_sources(m: dict, index: int) -> None:
     passages = {p[0]: p for p in m.get("passages", [])}
     cites = {}
 
-    def bouton(match):
-        ref = match.group(1)
+    def un_bouton(ref):
         if ref not in passages:
-            return match.group()
+            return ref
         cible = f"source-{index}-{ref}"
         cites[ref] = cible
         return (f'<button class="citation-rfe" type="button" popovertarget="{cible}" '
-                f'aria-label="Lire le passage {ref}">[{ref}]</button>')
+                f'aria-label="Lire le passage {ref}">{ref}</button>')
+
+    def bouton(match):
+        # [S2], mais aussi les citations groupées du LLM : [S2, S3], [S2; S3], [S2 et S3]
+        refs = re.split(r"\s*(?:,|;|\bet\b)\s*", match.group(1))
+        return "[" + ", ".join(un_bouton(r) for r in refs) + "]"
 
     def rendre_texte(renderer, tokens, idx, options, env):
-        return re.sub(r"\[(S[0-9]+)\]", bouton, html.escape(tokens[idx].content))
+        return re.sub(r"\[(S[0-9]+(?:\s*(?:,|;|\bet\b)\s*S[0-9]+)*)\]", bouton, html.escape(tokens[idx].content))
 
     md = MarkdownIt("commonmark", {"html": False})
     md.add_render_rule("text", rendre_texte)
