@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; RES = ROOT / "results"; JUGE = "jugement_mistral_mistral-medium-latest"
 OBS = ROOT / "data/benchmark/externe/observations_abp.jsonl"
 CAMPAGNES = [("03_benchmark_valide_qwen", "Benchmark validé (200 questions, 193 évaluées) · Qwen 3.8-27b"),
-             ("04_validation_externe", "Validation externe · 30 cas réels et 62 questions à champs · Qwen 3.8-27b"),
+             ("04_validation_externe", "Validation externe · 30 cas simulés et 62 questions à champs · Qwen 3.8-27b"),
              ("02_benchmark_171_qwen", "Benchmark historique (171 questions) · Qwen 3.8-27b")]
 def juge(run):
     f = run / JUGE / "evaluations.jsonl"

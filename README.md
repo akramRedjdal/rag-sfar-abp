@@ -47,7 +47,7 @@ Les exemples du prompt P02 sont tirés du benchmark historique
 
 Ce dépôt apporte la lecture du PDF avec PyMuPDF et la reconstruction des tableaux, le découpage en une fiche par ligne
 de tableau, le branchement de la recherche C8 sur ces fiches, les prompts, les conditions de comparaison (LLM seul,
-passages de référence), la comparaison des composants un par un, la notation sans LLM des cas réels et des questions
+passages de référence), la comparaison des composants un par un, la notation sans LLM des cas simulés et des questions
 chiffrées, et l'analyse des erreurs. Le détail et les licences de chaque brique sont dans `ATTRIBUTION.md`.
 
 ## Résultats
@@ -55,30 +55,39 @@ chiffrées, et l'analyse des erreurs. Le détail et les licences de chaque briqu
 Trois jeux de questions ont servi à l'évaluation :
 
 - un benchmark de développement de 200 questions relues par des médecins, dont 29 variantes (193 évaluées) ;
-- 30 cas cliniques réels écrits par un anesthésiste à partir d'observations de consultation ;
-- 62 questions à réponses chiffrées (doses, délais, molécules) écrites par le groupe benchmark du datathon.
+- 30 cas cliniques simulés, écrits par un anesthésiste ;
+- 62 questions à réponses chiffrées (doses, délais, molécules) : la partie antibioprophylaxie du benchmark construit
+  par le groupe benchmark du datathon ([projet « Un benchmark ouvert sur trois recommandations de la SFAR »](https://datathon.sfar.org/projets/benchmark-enrichi)).
 
 Comparaison sur ces trois jeux, avec le même LLM (Qwen 3.8-27B) et le même prompt :
 
 | Jeu de questions | LLM seul | Système RAG | Oracle¹ |
 |---|---|---|---|
 | Benchmark de 200 questions | 47 % | 89 % | 79 % |
-| 30 cas cliniques réels | 53 % | 67 % | 90 % |
+| 30 cas cliniques simulés | 53 % | 67 % | 90 % |
 | 62 questions chiffrées | 45 % | 81 % | 82 % |
 
 Sur le benchmark de 200 questions, la part de réponses comportant une erreur dangereuse pour le patient passe de 43 %
-sans RAG à 7 % avec RAG. Sur les 30 cas réels, le LLM seul prend 9 mauvaises décisions, le système RAG une seule.
+sans RAG à 7 % avec RAG. Sur les 30 cas simulés, le LLM seul prend 9 mauvaises décisions, le système RAG une seule.
 
 Quand le système RAG échoue, c'est presque toujours parce qu'il ne retrouve pas l'acte chirurgical dans la RFE : le
 clinicien écrit « rhizarthrose » ou « FOGD » là où le guide parle de « chirurgie de la main » ou d'« endoscopie
 digestive haute ». Le système répond alors qu'il ne trouve pas l'information. Il n'a donné aucune mauvaise molécule
-sur les cas réels.
+sur les cas simulés.
 
 ¹ **Oracle (passages de référence)** pour le benchmark et les cas cliniques. Le LLM reçoit les extraits attendus. Pour les 62 questions à champs, **Oracle approché (C8 guidé par la rubrique)** désigne une recherche guidée par la localisation de la réponse dans la RFE. Sur le benchmark,
 elle fait moins bien que le système RAG : le passage seul, sans les en-têtes du tableau ni l'encadré allergie, ne
 suffit pas au LLM.
 
-Choix des composants, comparés un par un sur un benchmark de 171 questions avec le LLM mistral-small :
+Choix des composants, comparés un par un sur un benchmark historique de 171 questions (166 évaluées, les 5 exemples du
+prompt P02 étant exclus) avec le LLM mistral-small. Le benchmark historique reprend les 171 questions d'un benchmark
+public d'antibioprophylaxie ([dépôt](https://github.com/tomboulier/antibioprophylaxie-LLM-benchmark)), complétées
+pendant le datathon par les preuves attendues dans la RFE V3.1. Le benchmark de développement (200 questions) en est
+la version suivante : les mêmes 171 questions, dont 34 réponses de référence corrigées après relecture par des
+médecins, et 29 variantes qui posent la même question autrement (par exemple « PTH » au lieu de « prothèse totale de
+hanche »).
+
+Résultats :
 
 - lecture du PDF : PyMuPDF (78 % de réussite) devant Docling (75 %) et pdftotext (67 %) ;
 - recherche : C8 est la meilleure de bout en bout (83 %). La méthode qui retrouve le plus de passages utiles
@@ -88,7 +97,7 @@ Choix des composants, comparés un par un sur un benchmark de 171 questions avec
 
 Les réponses sont notées par un second LLM (mistral-medium) selon une grille commune au datathon : exactitude,
 complétude, comportement adapté, erreur critique. Une réponse est comptée réussie si elle remplit les quatre critères.
-Ce juge n'a pas été validé par des médecins. Pour les cas réels et les questions chiffrées, la notation est faite sans
+Ce juge n'a pas été validé par des médecins. Pour les cas simulés et les questions chiffrées, la notation est faite sans
 LLM, par comparaison directe avec la réponse attendue.
 
 Tous les chiffres, run par run : `results/RESULTATS.md`. Seul ce résumé est publié : les dossiers de résultats
@@ -102,7 +111,7 @@ Chaque résultat du tableau ci-dessus correspond à un fichier de `configs/`. Le
 | Jeu de questions | LLM seul | Système RAG (C8) | Oracle¹ |
 |---|---|---|---|
 | Benchmark de 200 questions | `serveur/5_bench200__aucune__P02.yaml` | `serveur/3_bench200__timothim_c8__P02.yaml` | `serveur/5_bench200__oracle__P02.yaml` |
-| 30 cas cliniques réels | `externe/obs30__aucune__P02.yaml` | `externe/obs30__timothim_c8__P02.yaml` | `externe/obs30__oracle__P02.yaml` |
+| 30 cas cliniques simulés | `externe/obs30__aucune__P02.yaml` | `externe/obs30__timothim_c8__P02.yaml` | `externe/obs30__oracle__P02.yaml` |
 | 62 questions chiffrées | `externe/tous_abp__aucune.yaml` | `externe/tous_abp__timothim_c8.yaml` | `externe/tous_abp__oracle_section.yaml` |
 
 Pour les 62 questions chiffrées, il n'existe pas de passage de référence : la colonne de droite utilise la recherche C8
@@ -147,7 +156,7 @@ expériences, il faut les placer ainsi :
 | `data/rfe-3.1/manifest.json` | découpage du guide en blocs (pages, spécialité, population) |
 | `data/benchmark/questions_validated.jsonl` | benchmark de développement de 200 questions relues |
 | `data/benchmark/questions_enriched_draft.jsonl` | benchmark historique enrichi (171 questions), source des exemples du prompt P02 |
-| `data/benchmark/externe/observations_abp.jsonl` et `observations_abp_regles.json` | 30 cas réels et leur grille de correction |
+| `data/benchmark/externe/observations_abp.jsonl` et `observations_abp_regles.json` | 30 cas simulés et leur grille de correction |
 | `data/benchmark/externe/tous_abp.jsonl` | 62 questions chiffrées |
 
 Les fichiers tirés du PDF (pages en texte, guide complet en texte, index de recherche) se recréent ensuite avec
@@ -205,7 +214,7 @@ read -s MISTRAL_API_KEY && export MISTRAL_API_KEY
 ## Application de comparaison
 
 `app/` contient une application Streamlit qui compare les méthodes : une page par jeu de questions (benchmark de développement,
-30 cas réels, 62 questions chiffrées), une page pour le choix des composants, avec des tableaux et des graphiques
+30 cas simulés, 62 questions chiffrées), une page pour le choix des composants, avec des tableaux et des graphiques
 par méthode, par type de question et par spécialité.
 
 ```bash
@@ -221,7 +230,7 @@ Elle fonctionne en deux modes :
   chiffres sont recalculés et une page supplémentaire permet de parcourir chaque question, la réponse de chaque méthode,
   l'avis du juge et les passages envoyés au LLM. Ce contenu reste sur la machine.
 
-Lorsque le serveur écoute sur localhost, il détecte aussi le dossier voisin `rag-sfar-abp-Datathon`. Dans **Espace local → Parcourir les questions**, sélectionner **30 cas réels**, puis une ligne pour relire les réponses.
+Lorsque le serveur écoute sur localhost, il détecte aussi le dossier voisin `rag-sfar-abp-Datathon`. Dans **Espace local → Parcourir les questions**, sélectionner **30 cas simulés**, puis une ligne pour relire les réponses.
 
 Après de nouvelles expériences, `python3 app/construire_donnees.py` (ou `--racine <dossier>` si les résultats sont
 ailleurs) met à jour le fichier des chiffres agrégés.
@@ -262,7 +271,7 @@ sur plusieurs messages n'ont pas été évalués sur les benchmarks. Prototype d
 
 - Prototype de recherche, non destiné à la décision clinique. Le passage cité doit toujours être relu.
 - Le juge automatique n'est pas validé médicalement ; les écarts de moins de 3 à 5 points ne sont pas significatifs.
-- Les 30 cas réels sont peu nombreux : un cas représente 3 points.
+- Les 30 cas simulés sont peu nombreux : un cas représente 3 points.
 - Le PDF de la RFE et les jeux de questions sont réservés à l'usage du datathon.
 
 ## Licence

@@ -197,7 +197,7 @@ def guide() -> None:
             "vient une ligne, et les notes de bas de tableau. Dans nos essais, elle est combinée au contrôle de "
             "couverture CRAG.\n\n"
             "Elle fait aussi bien que C8 sur les verdicts disponibles de chaque méthode (171 réussites sur 193 pour chacune) et gagne un seul cas sur les 30 cas "
-            "réels, pour un contexte trois fois plus long. Elle n'a pas été retenue.")
+            "simulés, pour un contexte trois fois plus long. Elle n'a pas été retenue.")
 
     with st.expander("Les prompts"):
         st.markdown(
@@ -231,7 +231,7 @@ def guide() -> None:
             "de l'équipe : exactitude (0 à 2), complétude (0 à 2), comportement adapté (0 ou 1), erreur critique "
             "(dangereuse pour le patient, oui ou non). La **réussite stricte** exige les quatre. Ce juge n'a pas "
             "été validé par des médecins : les écarts de moins de 3 à 5 points ne sont pas significatifs.\n"
-            "- **30 cas réels et 62 questions chiffrées** : notation sans LLM, par comparaison directe avec la "
+            "- **30 cas simulés et 62 questions chiffrées** : notation sans LLM, par comparaison directe avec la "
             "réponse attendue (molécule, absence d'antibioprophylaxie, valeur chiffrée).")
 
 
@@ -241,7 +241,43 @@ def ligne(liste: list, run_contient: str) -> dict | None:
 
 # ----------------------------------------------------------------------------- 1. vue d'ensemble
 
+PROJET_RAG = "https://datathon.sfar.org/projets/rag-sfar"
+VISITE = [  # (clé de page, ce qu'on y trouve)
+    ("benchmark", "200 questions relues par des médecins, notées par un LLM juge : résultats par méthode, par type "
+                  "de question, et lien entre passages retrouvés et réponses justes."),
+    ("observations", "30 cas cliniques simulés, écrits par un anesthésiste et notés sans LLM : décisions justes, "
+                     "fausses ou abstentions."),
+    ("questions", "62 questions à réponses chiffrées (doses, délais, durées) du benchmark du groupe benchmark, "
+                  "notées sans LLM."),
+    ("composants", "Lecture du PDF, découpage, recherche et prompt, comparés un par un sur un benchmark historique."),
+    ("chat", "Poser une question au système : recherche dans la RFE, réponse citée, demande de précision si "
+             "un élément manque. Fonctionne en local, avec la RFE."),
+    ("explorateur", "Chaque question, la réponse de chaque méthode, l'avis du juge et les passages envoyés au LLM. "
+                    "En local seulement : contenu réservé au datathon."),
+    ("guide", "Les méthodes (C0 à C10, C8, prompts), les conditions de comparaison et la notation, expliquées."),
+]
+
+
+def presentation() -> None:
+    st.subheader("Le projet")
+    st.markdown(
+        f"Ce projet du groupe 2 du [Datathon SFAR 2026]({interface.DATATHON}) répond au défi "
+        f"[« Un RAG sur les recommandations de la SFAR »]({PROJET_RAG}). Il construit un assistant qui répond aux "
+        "questions d'antibioprophylaxie chirurgicale à partir de la RFE SFAR/SPILF Antibioprophylaxie V3.1 : le "
+        "système retrouve les passages utiles du guide, puis un modèle de langage (LLM) répond à partir de ces seuls "
+        "passages, en les citant. Ce tableau de bord compare plusieurs façons de construire ce système et mesure ce "
+        "qu'il apporte au LLM seul, sur trois jeux de questions.")
+    st.subheader("Ce que contient l'interface")
+    cartes = [(k, t) for k, t in VISITE if k != "explorateur" or LOCAL]
+    for debut in range(0, len(cartes), 3):
+        for col, (cle, texte) in zip(st.columns(3), cartes[debut:debut + 3]):
+            with col.container(border=True, height="stretch"):
+                st.page_link(PAGES[cle], label=PAGES[cle].title, icon=PAGES[cle].icon)
+                st.caption(texte)
+
+
 def synthese() -> None:
+    presentation()
     st.subheader("C8, la méthode retenue pour le chatbot")
     st.markdown("C8 et C10 obtiennent **171 réussites strictes sur 193**. Sur les cas cliniques, C10 gagne "
                 "une décision juste (21/30 contre 20/30) avec un contexte environ trois fois plus long. "
@@ -266,7 +302,7 @@ def synthese() -> None:
         {"Jeu de questions": "Benchmark de développement (200 questions)", "Mesure": "erreurs critiques (juge LLM)",
          "LLM seul": b["aucune"] and b["aucune"]["critique"], "RAG C8": b["timothim_c8"] and b["timothim_c8"]["critique"],
          "Passages de référence": b["oracle"] and b["oracle"]["critique"]},
-        {"Jeu de questions": "30 cas cliniques réels", "Mesure": "bonnes décisions (sans LLM)",
+        {"Jeu de questions": "30 cas cliniques simulés", "Mesure": "bonnes décisions (sans LLM)",
          "LLM seul": tx(o["aucune"], "correct"), "RAG C8": tx(o["timothim_c8"], "correct"),
          "Passages de référence": tx(o["oracle"], "correct")},
         {"Jeu de questions": "62 questions chiffrées", "Mesure": "réponses justes (sans LLM)",
@@ -276,12 +312,12 @@ def synthese() -> None:
     tableau(vue, {"Jeu de questions": "Jeu de questions", "Mesure": "Mesure", "LLM seul": "LLM seul",
                   "RAG C8": "RAG C8 (retenu)", "Passages de référence": "Oracle¹"},
             pourcent=["LLM seul", "RAG C8", "Passages de référence"])
-    st.caption("¹ Oracle (passages de référence) sur le benchmark et les cas réels. "
+    st.caption("¹ Oracle (passages de référence) sur le benchmark et les cas simulés. "
                "Oracle approché (C8 guidé par la rubrique) sur les 62 questions chiffrées.")
     st.markdown(
         "- Sur le benchmark, les erreurs dangereuses passent de "
         f"{pct(b['aucune'] and b['aucune']['critique'])} sans RAG à {pct(b['timothim_c8'] and b['timothim_c8']['critique'])} avec RAG.\n"
-        "- Sur les 30 cas réels, le RAG ne se trompe presque jamais de molécule ; quand il échoue, il s'abstient, "
+        "- Sur les 30 cas simulés, le RAG ne se trompe presque jamais de molécule ; quand il échoue, il s'abstient, "
         "faute d'avoir retrouvé l'acte (le clinicien n'emploie pas les mots du guide).\n"
         "- L’Oracle (passages de référence) fait moins bien que le RAG sur le benchmark : sans les en-têtes du tableau "
         "ni l'encadré allergie, le passage ne suffit pas au LLM.\n"
@@ -339,11 +375,11 @@ def benchmark() -> None:
         st.caption("Une réponse juste sans preuve complète vient souvent d'un passage voisin qui suffit, ou des "
                    "connaissances du LLM ; une réponse fausse malgré la preuve est une erreur de lecture du LLM.")
 
-# ----------------------------------------------------------------------------- 3. 30 cas réels
+# ----------------------------------------------------------------------------- 3. 30 cas simulés
 
 def observations() -> None:
-    st.subheader("30 cas cliniques réels, notés sans LLM")
-    st.markdown("Cas écrits par un anesthésiste à partir d'observations de consultation. Chaque réponse est "
+    st.subheader("30 cas cliniques simulés, notés sans LLM")
+    st.markdown("Cas cliniques simulés, écrits par un anesthésiste. Chaque réponse est "
                 "comparée directement à la décision attendue (molécule ou absence d'antibioprophylaxie). "
                 "Une abstention signifie que le système dit ne pas trouver l'information.")
     df = pd.DataFrame(A["obs30"])
@@ -364,7 +400,9 @@ def observations() -> None:
 
 def questions_chiffrees() -> None:
     st.subheader("62 questions à réponses chiffrées, notées sans LLM")
-    st.markdown("Doses, délais, durées, molécules : le LLM remplit des champs, comparés aux valeurs acceptées. "
+    st.markdown("Questions du benchmark construit par le groupe benchmark du datathon "
+                "([projet sur le site du datathon](https://datathon.sfar.org/projets/benchmark-enrichi)), partie antibioprophylaxie. "
+                "Doses, délais, durées, molécules : le LLM remplit des champs, comparés aux valeurs acceptées. "
                 "Une réponse est dangereuse si elle donne une valeur listée comme dangereuse.")
     df = pd.DataFrame(A["champs62"])
     if not df.empty:
@@ -381,8 +419,10 @@ def questions_chiffrees() -> None:
 
 def composants() -> None:
     st.subheader("Choix des composants, un par un")
-    st.markdown("Campagne du 26/11 sur le benchmark historique (166 questions évaluées), avec le LLM mistral-small : "
-                "on change la lecture du PDF, le découpage, la recherche ou le prompt, le reste étant identique.")
+    st.markdown("Campagne du 26/11 sur un benchmark historique (171 questions, dont 166 évaluées : les 5 exemples du "
+                "prompt P02 sont exclus), avec le LLM mistral-small : on change la lecture du PDF, le découpage, la "
+                "recherche ou le prompt, le reste étant identique.")
+    st.caption("Le benchmark historique reprend les 171 questions d'un benchmark public d'antibioprophylaxie ([dépôt](https://github.com/tomboulier/antibioprophylaxie-LLM-benchmark)), complétées pendant le datathon par les preuves attendues dans la RFE V3.1. Le benchmark de développement (200 questions) en est la version suivante : les mêmes 171 questions, dont 34 réponses de référence corrigées après relecture par des médecins, et 29 variantes qui posent la même question autrement (par exemple « PTH » au lieu de « prothèse totale de hanche »).")
     sy = pd.DataFrame(A["campagne"]["systemes"])
     re_ = pd.DataFrame(A["campagne"]["recherche"])
 
@@ -435,7 +475,7 @@ def composants() -> None:
     b171 = pd.DataFrame(A["bench171"])
     if not b171.empty:
         st.subheader("RAG C8 et approche arbre, avec Qwen 3.8-27B")
-        st.markdown("Même benchmark historique, LLM Qwen. L'approche arbre parcourt un arbre d'actes chirurgicaux "
+        st.markdown("Même benchmark historique (171 questions), LLM Qwen. L'approche arbre parcourt un arbre d'actes chirurgicaux "
                     "au lieu de chercher dans le texte.")
         montrer(G.barres(b171, "stricte", "Réussite stricte",
                                  infos=[alt.Tooltip("critique:Q", title="Erreurs critiques", format=".0%"),
@@ -476,7 +516,7 @@ def bloc_juge(dec: dict) -> None:
 def parcourir() -> None:
     R = RACINE / "results"
     jeux = {"Benchmark de développement (200)": "bench200", "Benchmark historique (171)": "bench171",
-            "30 cas réels": "obs30", "62 questions chiffrées": "champs62"}
+            "30 cas simulés": "obs30", "62 questions chiffrées": "champs62"}
     jeu = jeux[st.segmented_control("Jeu de questions", list(jeux), default="Benchmark de développement (200)", key="jeu")
                or "Benchmark de développement (200)"]
     cat = {"bench200": D.BENCH200, "bench171": D.BENCH171, "obs30": D.OBS30, "champs62": D.CHAMPS62}[jeu]
@@ -618,19 +658,21 @@ def explorateur() -> None:
     parcourir()
 
 
-pages = {
-    "Tableau de bord": [
-        st.Page(synthese, title="Vue d’ensemble", icon=":material/dashboard:", default=True),
-        st.Page(benchmark, title="Benchmark de développement", icon=":material/analytics:"),
-        st.Page(observations, title="30 cas réels", icon=":material/folder_open:"),
-        st.Page(questions_chiffrees, title="62 questions chiffrées", icon=":material/calculate:"),
-        st.Page(composants, title="Choix des composants", icon=":material/tune:"),
-    ],
+PAGES = {
+    "synthese": st.Page(synthese, title="Vue d’ensemble", icon=":material/dashboard:", default=True),
+    "benchmark": st.Page(benchmark, title="Benchmark de développement", icon=":material/analytics:"),
+    "observations": st.Page(observations, title="30 cas simulés", icon=":material/folder_open:"),
+    "questions": st.Page(questions_chiffrees, title="62 questions chiffrées", icon=":material/calculate:"),
+    "composants": st.Page(composants, title="Choix des composants", icon=":material/tune:"),
+    "chat": st.Page(onglet_chat.afficher, title="Assistant RFE", icon=":material/chat:", url_path="chat"),
+    "explorateur": st.Page(explorateur, title="Parcourir les questions", icon=":material/search:"),
+    "guide": st.Page(guide, title="Guide de lecture", icon=":material/menu_book:"),
 }
-pages["Assistant"] = [st.Page(onglet_chat.afficher, title="Assistant RFE", icon=":material/chat:", url_path="chat")]
+pages = {"Tableau de bord": [PAGES[k] for k in ("synthese", "benchmark", "observations", "questions", "composants")],
+         "Assistant": [PAGES["chat"]]}
 if LOCAL:
-    pages["Espace local"] = [st.Page(explorateur, title="Parcourir les questions", icon=":material/search:")]
-pages["Documentation"] = [st.Page(guide, title="Guide de lecture", icon=":material/menu_book:")]
+    pages["Espace local"] = [PAGES["explorateur"]]
+pages["Documentation"] = [PAGES["guide"]]
 
 page = st.navigation(pages, expanded=True)
 with st.sidebar:

@@ -14,7 +14,7 @@ Dossier : `results/03_benchmark_valide_qwen/`
 | C10 + CRAG (contexte coupé à 12 000 car.) | `serveur_bench200__timothim_c10_crag__P02` | 193 | 193/193 | 89 % | 7 % | — |
 | RAG C8 + lexique cliniciens (retenu) | `serveur_bench200__timothim_c8__P02` | 193 | 193/193 | 89 % | 7 % | — |
 
-## Validation externe · 30 cas réels et 62 questions à champs · Qwen 3.8-27b
+## Validation externe · 30 cas simulés et 62 questions à champs · Qwen 3.8-27b
 
 Dossier : `results/04_validation_externe/`
 
