@@ -84,6 +84,12 @@ class CachedRetriever:
 
 def build_retriever(cfg: dict, cache: bool = True):
     r = cfg["recherche"]
+    if r.get("rattachement"):   # question rattachée à un acte du guide avant la recherche (retrieval/actes.py)
+        from sfar_rag.retrieval.actes import RechercheAvecActe
+        base = build_retriever({**cfg, "recherche": {c: v for c, v in r.items() if c != "rattachement"}}, cache)
+        journal = RESULTS / cfg["nom"] / "rattachements.jsonl"
+        journal.parent.mkdir(parents=True, exist_ok=True)
+        return RechercheAvecActe(base, make_client(cfg["generation"]), cfg["generation"]["modele"], journal)
     inner = _build_retriever(cfg)
     if not cache:
         return inner

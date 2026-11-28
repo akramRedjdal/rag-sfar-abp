@@ -37,6 +37,7 @@ RE_HORS_PERIMETRE = re.compile(
 
 RE_ABSTENTION = re.compile(
     r"pas\s+d['']?\s*antibio(?:pro)?phylaxie"
+    r"|pas\s+d['’]?\s*abp\b|aucune\s+abp\b"   # abréviation « ABP » (antibioprophylaxie)
     r"|pas\s+de\s+prophylaxie"
     r"|aucune\s+antibio(?:pro)?phylaxie"
     r"|ne\s+n[eé]cessite\s+pas\s+d\s?[aA]B[Pp]"

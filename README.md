@@ -248,9 +248,14 @@ de la RFE. La page est visible dans le menu de toutes les installations. Le dial
 1. le message est trié. Salutation, remerciement, message hors sujet ou inapproprié (intention de nuire) reçoivent une
    réponse automatique fixe, sans recherche ni antibioprophylaxie. Les cas évidents sont reconnus sans LLM, les autres
    par le LLM. Un message d'idées suicidaires renvoie vers le 3114 ;
-2. pour une question d'antibioprophylaxie, la recherche C8 porte sur les messages du clinicien et retrouve les
-   passages, puis le LLM répond en les citant. Si la conduite dépend d'un élément non donné (allergie, âge, poids,
-   geste exact, colonisation…), il le demande d'abord ; après deux questions, il répond par cas.
+2. pour une question d'antibioprophylaxie, la demande est rattachée à un acte du guide (`src/sfar_rag/retrieval/actes.py`).
+   Le clinicien nomme l'acte avec ses mots (« rhizarthrose », « PTEI ») là où la RFE le range sous un libellé de
+   tableau. Un catalogue des actes est extrait des tableaux de la RFE ; le LLM décrit l'acte en termes chirurgicaux et
+   choisit la spécialité, puis l'acte, dans ces listes fermées (il ne rédige rien d'autre). S'il hésite entre deux
+   actes, l'assistant demande lequel ;
+3. la recherche C8 porte sur les messages du clinicien puis sur l'acte retenu (les passages trouvés par la question
+   sont toujours gardés), puis le LLM répond en les citant. Si la conduite dépend d'un élément non donné (allergie,
+   âge, poids, geste exact, colonisation…), il le demande d'abord ; après deux questions, il répond par cas.
 
 ```bash
 pip install -e ".[dense]"
@@ -263,8 +268,8 @@ message calcule les vecteurs des fiches (environ 100 s sur processeur), gardés 
 Un petit modèle local (Mistral 7B sur processeur) est lent (plusieurs minutes par message) et suit mal les consignes :
 l'API Mistral ou un modèle de la taille de Qwen 3.8-27B donnent de meilleurs résultats.
 
-Le chat reprend la recherche C8 du système évalué, avec un prompt dérivé de P02. Les demandes de précision et le dialogue
-sur plusieurs messages n'ont pas été évalués sur les benchmarks. Prototype de recherche, non destiné
+Le chat reprend la recherche C8 du système évalué, avec un prompt dérivé de P02. Le rattachement à un acte, les demandes
+de précision et le dialogue sur plusieurs messages n'ont pas été évalués sur les benchmarks. Prototype de recherche, non destiné
 à la décision clinique.
 
 ## Limites

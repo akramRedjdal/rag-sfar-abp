@@ -1,0 +1,5 @@
+# 62 questions chiffrées, C8, LLM mistral-small (référence). Score exact : scripts/eval_champs.py
+nom: mistral_tous_abp__c8
+corpus: pymupdf_structure
+recherche: {methode: timothim_c8, k: 8}
+generation: {fournisseur: mistral, modele: "mistral-small-latest", temperature: 0, paralleles: 2, max_tokens: 2000}

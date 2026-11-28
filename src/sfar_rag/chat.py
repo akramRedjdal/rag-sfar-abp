@@ -3,8 +3,10 @@
 À chaque message du clinicien :
 1. tri de l'intention : salutation, remerciement, message hors sujet ou inapproprié (intention de nuire) reçoivent une
    réponse fixe, sans recherche ni antibioprophylaxie (filtres sans LLM pour les cas évidents, le LLM pour le reste) ;
-2. pour une question d'antibioprophylaxie (ou la réponse à une question de l'assistant), la recherche C8 porte sur les
-   messages du clinicien, bout à bout ;
+2. pour une question d'antibioprophylaxie (ou la réponse à une question de l'assistant), la demande est rattachée à
+   un acte du guide (retrieval/actes.py : candidats par les mots et le lexique, choix fermé par le LLM ; si deux actes
+   restent plausibles, l'assistant demande lequel) ; la recherche C8 porte sur les messages du clinicien, bout à bout,
+   puis sur l'acte retenu (mode ajout) ;
 3. le LLM lit les passages et l'échange. Si la conduite dépend d'un élément absent de l'échange (allergie, âge,
    poids, geste exact, colonisation…), il pose une question (« QUESTION : … ») ; sinon il répond (« RÉPONSE : … »),
    en citant les passages [Sx]. Après deux questions, il répond quoi qu'il arrive, au besoin par cas.
@@ -142,6 +144,8 @@ class Tour:
     requete: str              # question autonome utilisée pour la recherche
     passages: list = field(default_factory=list)   # [(étiquette Sx, titre, page, texte)]
     brut: str = ""
+    actes: list = field(default_factory=list)      # actes du guide retenus pour la recherche (spécialité — acte)
+    rattachement: str = ""                         # trouve, ambigu, aucun, repli (1er candidat) ou "" (désactivé)
 
 
 def _historique(messages: list[dict]) -> str:
@@ -256,20 +260,37 @@ def chercher(c8, requetes: list[str]) -> list:
 
 
 def repondre(c8, client, modele: str, messages: list[dict], temperature: float = 0.2,
-             exemples: str = "") -> Tour:
-    """Un tour de dialogue. `messages` : l'échange complet [{role: user|assistant, content}], dernier = clinicien."""
+             exemples: str = "", catalogue=None) -> Tour:
+    """Un tour de dialogue. `messages` : l'échange complet [{role: user|assistant, content}], dernier = clinicien.
+
+    Avec `catalogue` (retrieval/actes.py), la question est rattachée à un acte du guide (candidats par les mots,
+    choix fermé par le LLM) ; la recherche C8 porte alors sur la question puis sur l'acte (mode ajout). Si deux
+    actes restent plausibles, l'assistant demande lequel avant de répondre."""
     from sfar_rag.generation.rag import format_context
-    derniere = messages[-1]["content"]
     a = analyser(client, modele, messages)
     if a["intention"] != "question":
         return Tour(type="conversation", texte=a["reponse"], requete="")
     requete = _repli(messages)   # les messages du clinicien, bout à bout
-    docs = chercher(c8, [requete])
+    deja = sum(1 for m in messages if m["role"] == "assistant" and m.get("type") == "question")
+    requetes, actes, statut = [requete], [], ""
+    if catalogue is not None:
+        from sfar_rag.retrieval.actes import rattacher, texte_entree
+        r = rattacher(catalogue, requete, echange=_historique(messages),
+                      appel=lambda msgs: _appel(client, modele, msgs, temperature=0.0, max_tokens=300))
+        statut = r.statut
+        if statut == "ambigu" and deja < MAX_QUESTIONS:
+            a1, a2 = r.actes[:2]
+            texte = (f"Pour retrouver la bonne recommandation : parlez-vous de « {a1['acte']} » "
+                     f"({a1['specialite']}) ou de « {a2['acte']} » ({a2['specialite']}) ?")
+            return Tour(type="question", texte=texte, requete=requete,
+                        actes=[texte_entree(x) for x in r.actes], rattachement=statut)
+        actes = [texte_entree(x) for x in r.actes]
+        requetes += actes
+    docs = chercher(c8, requetes)
     contexte = format_context(docs)
     n = contexte.count("\n[S") + (1 if contexte.startswith("[S") else 0)
     passages = [(f"S{i}", d.doc_title.split(" — ", 1)[-1], d.filename.split("#")[-1], d.text)
                 for i, d in enumerate(docs[:n], 1)]
-    deja = sum(1 for m in messages if m["role"] == "assistant" and m.get("type") == "question")
     consigne = "\n\n" + FORCER if deja >= MAX_QUESTIONS else ""
     systeme = DIALOGUE.format(examples=exemples or "(aucun)")
     user = (f"Extraits :\n{contexte}\n\nÉchange :\n{_historique(messages)}\n\n"
@@ -283,7 +304,8 @@ def repondre(c8, client, modele: str, messages: list[dict], temperature: float =
         texte = brut[dernier.end():].strip()
     else:
         typ, texte = "reponse", brut
-    return Tour(type=typ, texte=texte, requete=requete, passages=passages, brut=brut)
+    return Tour(type=typ, texte=texte, requete=requete, passages=passages, brut=brut, actes=actes,
+                rattachement=statut)
 
 
 def client_llm(fournisseur: str, base_url: str | None = None, cle: str | None = None):

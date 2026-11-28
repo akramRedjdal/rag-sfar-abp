@@ -35,11 +35,13 @@ OBS30 = [
     ("04_validation_externe", "externe_obs30__c10__P02", "RAG C10 (contexte 30 000 car.)", "RAG", False),
     ("04_validation_externe", "externe_obs30__c10__production", "RAG C10, protocole production", "RAG", False),
     ("04_validation_externe", "externe_obs30__oracle__P02", "Oracle (passages de référence)", "contrôle", False),
+    ("04_validation_externe", "externe_obs30__timothim_c8_rattachement__P02", "RAG C8 + acte du guide (chat)", "RAG", False),
 ]
 CHAMPS62 = [
     ("04_validation_externe", "externe_tous_abp__aucune", "LLM seul", "contrôle", False),
     ("04_validation_externe", "externe_tous_abp__timothim_c8", "RAG C8", "RAG", True),
     ("04_validation_externe", "externe_tous_abp__oracle_section", "Oracle approché (C8 guidé par la rubrique)", "contrôle", False),
+    ("04_validation_externe", "externe_tous_abp__timothim_c8_rattachement", "RAG C8 + acte du guide (chat)", "RAG", False),
 ]
 CAMPAGNE = "01_campagne_26-11_mistral"
 

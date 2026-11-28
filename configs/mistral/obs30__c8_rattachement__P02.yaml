@@ -1,0 +1,6 @@
+# 30 cas simulés, C8 + rattachement à un acte du guide (retrieval/actes.py) + P02, LLM mistral-small.
+# Lancer avec SFAR_BENCH=data/benchmark/externe/observations_abp.jsonl
+nom: mistral_obs30__c8_rattachement__P02
+corpus: pymupdf_structure
+recherche: {methode: timothim_c8, k: 8, rattachement: true}
+generation: {fournisseur: mistral, modele: "mistral-small-latest", prompt: P02, temperature: 0, paralleles: 2, max_tokens: 2000}

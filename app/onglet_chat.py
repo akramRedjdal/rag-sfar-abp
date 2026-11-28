@@ -79,6 +79,13 @@ def _charger_recherche(progression):
     return C.construire_c8(data=data, progression=progression)
 
 
+@st.cache_resource(show_spinner=False)
+def _catalogue():
+    """Catalogue des actes de la RFE (retrieval/actes.py), construit au premier usage et gardé en local."""
+    from sfar_rag.retrieval.actes import Catalogue
+    return Catalogue()
+
+
 @st.cache_data(show_spinner=False)
 def _exemples_p02():
     from sfar_rag import chat as C
@@ -90,6 +97,8 @@ def _details(m: dict) -> None:
         return
     with st.expander(f"Passages du guide ({len(m['passages'])})", icon=":material/menu_book:"):
         st.caption(f"Recherche effectuée · {m['requete']}")
+        if m.get("actes"):
+            st.caption("Acte du guide retenu · " + " ; ".join(m["actes"]))
         for etiquette, titre, page, texte in m["passages"]:
             st.markdown(f"**[{etiquette}]** {titre} · {page}")
             st.caption(texte[:1500] + ("…" if len(texte) > 1500 else ""))
@@ -172,7 +181,10 @@ def afficher() -> None:
         infos = st.empty()
         st.link_button("Lire la RFE", GUIDE, icon=":material/menu_book:")
     with infos.popover("À propos du prototype", icon=":material/info:"):
-        st.markdown("Le chat reprend la recherche C8 du système évalué, avec un prompt dérivé de P02. Les demandes de "
+        st.markdown("Le chat reprend la recherche C8 du système évalué, avec un prompt dérivé de P02. Avant la "
+            "recherche, la demande est rattachée à un acte du guide : le LLM décrit l'acte en termes chirurgicaux, "
+            "choisit la spécialité puis l'acte dans les listes de la RFE (« rhizarthrose » : chirurgie de la main), "
+            "et la recherche porte sur la question puis sur cet acte. Le rattachement, les demandes de "
             "précision et le dialogue sur plusieurs messages n'ont pas été évalués sur les "
             "benchmarks : les chiffres du tableau de bord ne s'appliquent pas directement à ses réponses. "
             "Le LLM choisi ici n'est pas non plus forcément celui des résultats (Qwen 3.8-27B).")
@@ -247,12 +259,12 @@ def afficher() -> None:
             try:
                 echange = [{"role": m["role"], "content": m["content"], "type": m.get("type")} for m in msgs]
                 tour = C.repondre(c8, C.client_llm(fournisseur, base_url, cle), modele, echange,
-                                  temperature=temperature, exemples=_exemples_p02())
+                                  temperature=temperature, exemples=_exemples_p02(), catalogue=_catalogue())
             except Exception as e:  # erreur du LLM (clé, réseau, modèle inconnu…)
                 msgs.pop()
                 st.error(f"Assistant indisponible : {e}")
                 return
         m = {"role": "assistant", "content": tour.texte, "type": tour.type, "requete": tour.requete,
-             "passages": tour.passages}
+             "passages": tour.passages, "actes": tour.actes}
         msgs.append(m)
         st.rerun()

@@ -199,6 +199,22 @@ def guide() -> None:
             "Elle fait aussi bien que C8 sur les verdicts disponibles de chaque méthode (171 réussites sur 193 pour chacune) et gagne un seul cas sur les 30 cas "
             "simulés, pour un contexte trois fois plus long. Elle n'a pas été retenue.")
 
+    with st.expander("Rattacher la question à un acte du guide (assistant)"):
+        st.markdown(
+            "En testant l'assistant, un utilisateur a remarqué que ses questions restaient sans réponse quand il "
+            "employait ses propres mots : « rhizarthrose », « PTEI » ou « stabilisation C1-C2 » n'existent pas dans la "
+            "RFE, qui parle de chirurgie de la main, de chirurgie prothétique de l'épaule, de chirurgie instrumentée "
+            "du rachis. C'est aussi ce qui explique une partie des abstentions de C8 sur les cas simulés.\n\n"
+            "Plutôt qu'une réécriture libre de la question, l'assistant fait un choix dans des listes fermées : un "
+            "catalogue des actes est extrait des tableaux de la RFE ; le LLM écrit une phrase qui décrit l'acte en "
+            "termes chirurgicaux, choisit la spécialité, puis l'acte dans ce catalogue. Il ne rédige rien d'autre, "
+            "donc ne peut ni inventer un acte ni ajouter un élément clinique. Les sigles des cliniciens sont "
+            "développés par le lexique de C8. La recherche porte ensuite sur la question, puis sur l'acte retenu : ce "
+            "que la question trouvait seule reste toujours dans le contexte.\n\n"
+            "Avec Qwen 3.8-27B, sur les 30 cas simulés, les décisions justes passent de 20 à 24 et les abstentions de "
+            "9 à 4, avec une erreur de plus (un patient allergique à la pénicilline reçoit la céfazoline) ; sur les 62 "
+            "questions chiffrées, de 50 à 52 réussites. Un cas vaut 3 points : l'écart reste modeste.")
+
     with st.expander("Les prompts"):
         st.markdown(
             "- **P01** : consignes seules, sans exemple.\n"
@@ -382,6 +398,7 @@ def observations() -> None:
     st.markdown("Cas cliniques simulés, écrits par un anesthésiste. Chaque réponse est "
                 "comparée directement à la décision attendue (molécule ou absence d'antibioprophylaxie). "
                 "Une abstention signifie que le système dit ne pas trouver l'information.")
+    st.caption("« RAG C8 + acte du guide (chat) » est la méthode de l'assistant : la question est d'abord rattachée à un acte du guide (voir le guide de lecture), puis la recherche C8 porte sur la question et sur cet acte. Elle a été ajoutée après une remarque d'un utilisateur et évaluée ensuite, avec le même LLM (Qwen 3.8-27B).")
     df = pd.DataFrame(A["obs30"])
     if not df.empty:
         df["juste"], df["faux"] = df["correct"], df["incorrect"]
@@ -404,6 +421,7 @@ def questions_chiffrees() -> None:
                 "([projet sur le site du datathon](https://datathon.sfar.org/projets/benchmark-enrichi)), partie antibioprophylaxie. "
                 "Doses, délais, durées, molécules : le LLM remplit des champs, comparés aux valeurs acceptées. "
                 "Une réponse est dangereuse si elle donne une valeur listée comme dangereuse.")
+    st.caption("« RAG C8 + acte du guide (chat) » est la méthode de l'assistant : la question est d'abord rattachée à un acte du guide (voir le guide de lecture), puis la recherche C8 porte sur la question et sur cet acte. Elle a été ajoutée après une remarque d'un utilisateur et évaluée ensuite, avec le même LLM (Qwen 3.8-27B).")
     df = pd.DataFrame(A["champs62"])
     if not df.empty:
         df["taux"] = df["ok"] / df["n"]
