@@ -259,13 +259,14 @@ def ligne(liste: list, run_contient: str) -> dict | None:
 
 PROJET_RAG = "https://datathon.sfar.org/projets/rag-sfar"
 VISITE = [  # (clé de page, ce qu'on y trouve)
-    ("benchmark", "200 questions relues par des médecins, notées par un LLM juge : résultats par méthode, par type "
-                  "de question, et lien entre passages retrouvés et réponses justes."),
-    ("observations", "30 cas cliniques simulés, écrits par un anesthésiste et notés sans LLM : décisions justes, "
-                     "fausses ou abstentions."),
-    ("questions", "62 questions à réponses chiffrées (doses, délais, durées) du benchmark du groupe benchmark, "
-                  "notées sans LLM."),
-    ("composants", "Lecture du PDF, découpage, recherche et prompt, comparés un par un sur un benchmark historique."),
+    ("benchmark", "Résultats sur le benchmark de développement (200 questions relues par des médecins, notées par un "
+                  "LLM juge) : par méthode, par type de question, et lien entre passages retrouvés et réponses justes."),
+    ("observations", "Résultats sur 30 cas cliniques simulés, écrits par un anesthésiste et notés sans LLM : "
+                     "décisions justes, fausses ou abstentions."),
+    ("questions", "Résultats sur 62 questions à réponses chiffrées (doses, délais, durées) du benchmark du groupe "
+                  "benchmark, notées sans LLM."),
+    ("composants", "Résultats de la comparaison de la lecture du PDF, du découpage, de la recherche et du prompt, "
+                   "un par un, sur un benchmark historique."),
     ("chat", "Poser une question au système : recherche dans la RFE, réponse citée, demande de précision si "
              "un élément manque. Fonctionne en local, avec la RFE."),
     ("explorateur", "Chaque question, la réponse de chaque méthode, l'avis du juge et les passages envoyés au LLM. "
@@ -283,6 +284,10 @@ def presentation() -> None:
         "système retrouve les passages utiles du guide, puis un modèle de langage (LLM) répond à partir de ces seuls "
         "passages, en les citant. Ce tableau de bord compare plusieurs façons de construire ce système et mesure ce "
         "qu'il apporte au LLM seul, sur trois jeux de questions.")
+    if not LOCAL:
+        st.info("Cette version en ligne affiche uniquement des résultats agrégés : taux et effectifs par méthode et par "
+                "groupe de questions. Les questions des jeux d'évaluation, les réponses et les extraits de la RFE sont "
+                "réservés au datathon et ne sont pas publiés.", icon=":material/info:")
     st.subheader("Ce que contient l'interface")
     cartes = [(k, t) for k, t in VISITE if k != "explorateur" or LOCAL]
     for debut in range(0, len(cartes), 3):
