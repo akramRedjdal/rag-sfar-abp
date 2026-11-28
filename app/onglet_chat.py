@@ -60,8 +60,10 @@ def _recherche():
         suivi.empty()
 
 
-def _charger_recherche(progression):
-    from sfar_rag import chat as C
+@st.cache_resource(show_spinner=False)
+def _corpus() -> Path:
+    """Dossier du corpus de la RFE (manifest.json, pages_md/) : local s'il existe, sinon téléchargé depuis le dataset
+    privé indiqué par SFAR_DATASET. La recherche C8 et le catalogue des actes lisent le même dossier."""
     data = _corpus_local()
     if data is None:
         from huggingface_hub import snapshot_download
@@ -76,14 +78,19 @@ def _charger_recherche(progression):
             raise RuntimeError("Accès au corpus impossible. Vérifiez le dataset privé et son jeton de lecture dans Streamlit.") from exc
         if not (data / "manifest.json").is_file() or not (data / "pages_md" / "page_001.md").is_file():
             raise RuntimeError("Le dataset doit contenir manifest.json et le dossier pages_md à sa racine.")
-    return C.construire_c8(data=data, progression=progression)
+    return data
+
+
+def _charger_recherche(progression):
+    from sfar_rag import chat as C
+    return C.construire_c8(data=_corpus(), progression=progression)
 
 
 @st.cache_resource(show_spinner=False)
 def _catalogue():
-    """Catalogue des actes de la RFE (retrieval/actes.py), construit au premier usage et gardé en local."""
-    from sfar_rag.retrieval.actes import Catalogue
-    return Catalogue()
+    """Catalogue des actes de la RFE (retrieval/actes.py), construit à partir du même corpus que la recherche C8."""
+    from sfar_rag.retrieval.actes import Catalogue, construire
+    return Catalogue(construire(data=_corpus(), sortie=None))
 
 
 @st.cache_data(show_spinner=False)
