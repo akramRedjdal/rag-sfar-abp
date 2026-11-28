@@ -92,6 +92,42 @@ def _exemples_p02():
     return C.exemples_p02()
 
 
+def _pdf_statique() -> str | None:
+    """Copie locale du PDF de la RFE dans app/static/ (servie par Streamlit, ignorée par git), ou None."""
+    from sfar_rag import guide_pdf
+    if not guide_pdf.disponible():
+        return None
+    cible = Path(__file__).with_name("static") / "guide_integral.pdf"
+    if not cible.exists() or cible.stat().st_size != guide_pdf.PDF.stat().st_size:
+        cible.parent.mkdir(exist_ok=True)
+        import shutil
+        shutil.copyfile(guide_pdf.PDF, cible)
+    return "app/static/guide_integral.pdf"
+
+
+def _page_du_guide(texte: str, source: str) -> tuple[int | None, str]:
+    """(page du PDF, HTML : extrait de la page avec le passage surligné et lien vers le PDF à cette page)."""
+    import base64
+    from sfar_rag import guide_pdf
+    if not guide_pdf.disponible():
+        return None, ""
+    page, png = guide_pdf.extrait_png(texte, source)
+    if page is None:
+        return None, ""
+    lien = _pdf_statique()
+    surligne = guide_pdf.pdf_surligne(texte, source, Path(__file__).with_name("static") / "surligne")[1]
+    if surligne:   # copie du guide avec le passage surligné, servie par Streamlit
+        lien = f"app/static/surligne/{surligne.name}"
+    morceaux = []
+    if png:
+        morceaux.append(f'<img class="page-guide" alt="Extrait de la page {page} du guide, passage surligné" '
+                        f'src="data:image/png;base64,{base64.b64encode(png).decode("ascii")}">')
+    if lien:
+        morceaux.append(f'<a class="lien-guide" href="{lien}#page={page}" target="_blank" rel="noopener">'
+                        f'Ouvrir le guide à la page {page}</a>')
+    return page, "".join(morceaux)
+
+
 def _details(m: dict) -> None:
     if not m.get("passages"):
         return
@@ -99,8 +135,16 @@ def _details(m: dict) -> None:
         st.caption(f"Recherche effectuée · {m['requete']}")
         if m.get("actes"):
             st.caption("Acte du guide retenu · " + " ; ".join(m["actes"]))
+        lien = _pdf_statique()
         for etiquette, titre, page, texte in m["passages"]:
-            st.markdown(f"**[{etiquette}]** {titre} · {page}")
+            from sfar_rag import guide_pdf
+            exacte, copie = (guide_pdf.pdf_surligne(texte, page, Path(__file__).with_name("static") / "surligne")
+                             if guide_pdf.disponible() else (None, None))
+            if exacte and lien:
+                cible = f"app/static/surligne/{copie.name}" if copie else lien
+                st.markdown(f"**[{etiquette}]** {titre} · [page {exacte} du guide, passage surligné]({cible}#page={exacte})")
+            else:
+                st.markdown(f"**[{etiquette}]** {titre} · {page}")
             st.caption(texte[:1500] + ("…" if len(texte) > 1500 else ""))
 
 
@@ -138,12 +182,16 @@ def _reponse_avec_sources(m: dict, index: int) -> None:
         if pagination:
             debut, fin = pagination.groups()
             page = f"pages {debut} à {fin}" if fin and fin != debut else f"page {debut}"
+        source = passages[ref][2]
+        page_exacte, guide = _page_du_guide(extrait, source)
+        if page_exacte:
+            page = f"page {page_exacte}"
         position = " · ".join(html.escape(v) for v in (rubrique, page) if v)
         panneaux.append(
             f'<div popover="auto" id="{cible}" class="extrait-rfe" role="dialog" aria-labelledby="{cible}-titre">'
             f'<strong id="{cible}-titre">Passage [{ref}]</strong>'
             f'<button type="button" popovertarget="{cible}" popovertargetaction="hide">Fermer</button>'
-            f'<p>{position}</p><div class="texte-rfe">{html.escape(extrait)}</div></div>'
+            f'<p>{position}</p>{guide}<div class="texte-rfe">{html.escape(extrait)}</div></div>'
         )
     st.html('<div class="reponse-rfe">' + reponse + '</div>' + "".join(panneaux))
 
@@ -196,12 +244,15 @@ def afficher() -> None:
         modele = c2.text_input("Modèle", value=defaut, key=f"chat_modele_{fournisseur}")
         base_url, cle = None, None
         if fournisseur == "mistral":
-            if os.environ.get("MISTRAL_API_KEY"):
-                st.caption("Clé API Mistral configurée.")
-            else:
-                cle = st.text_input("Clé API Mistral", type="password", key="chat_cle",
-                                    help="Gardée en mémoire le temps de la session, jamais écrite dans un fichier. "
-                                         "Ou, avant de lancer : read -s MISTRAL_API_KEY && export MISTRAL_API_KEY")
+            terminal = bool(os.environ.get("MISTRAL_API_KEY"))
+            if terminal:
+                st.caption("Une clé API Mistral est lue dans le terminal. Une clé saisie ci-dessous la remplace "
+                           "pour cette session.")
+            cle = st.text_input("Remplacer la clé API Mistral (facultatif)" if terminal else "Clé API Mistral",
+                                type="password", key="chat_cle",
+                                help="Gardée en mémoire le temps de la session, jamais écrite dans un fichier. "
+                                     "Ou, avant de lancer : read -s MISTRAL_API_KEY && export MISTRAL_API_KEY")
+            cle = cle.strip() or None
         elif fournisseur == "ollama":
             base_url = st.text_input("Adresse Ollama", value="http://localhost:11434/v1", key="chat_ollama")
         else:

@@ -35,13 +35,13 @@ OBS30 = [
     ("04_validation_externe", "externe_obs30__c10__P02", "RAG C10 (contexte 30 000 car.)", "RAG", False),
     ("04_validation_externe", "externe_obs30__c10__production", "RAG C10, protocole production", "RAG", False),
     ("04_validation_externe", "externe_obs30__oracle__P02", "Oracle (passages de référence)", "contrôle", False),
-    ("04_validation_externe", "externe_obs30__timothim_c8_rattachement__P02", "RAG C8 + acte du guide (chat)", "RAG", False),
+    ("04_validation_externe", "externe_obs30__timothim_c8_rattachement_allergie__P02", "RAG C8 + acte du guide (chat)", "RAG", False),
 ]
 CHAMPS62 = [
     ("04_validation_externe", "externe_tous_abp__aucune", "LLM seul", "contrôle", False),
     ("04_validation_externe", "externe_tous_abp__timothim_c8", "RAG C8", "RAG", True),
     ("04_validation_externe", "externe_tous_abp__oracle_section", "Oracle approché (C8 guidé par la rubrique)", "contrôle", False),
-    ("04_validation_externe", "externe_tous_abp__timothim_c8_rattachement", "RAG C8 + acte du guide (chat)", "RAG", False),
+    ("04_validation_externe", "externe_tous_abp__timothim_c8_rattachement_allergie", "RAG C8 + acte du guide (chat)", "RAG", False),
 ]
 CAMPAGNE = "01_campagne_26-11_mistral"
 
@@ -117,13 +117,21 @@ def _lots_juges(run_dir: Path):
 
 @lru_cache(maxsize=None)
 def charger_jugements(run_dir: Path) -> dict[str, dict]:
-    return {r["question_id"]: r["decision"] for lot in _lots_juges(run_dir)
-            for r in _jsonl(lot / "evaluations.jsonl") if r.get("decision")}
+    out = {}
+    for lot in _lots_juges(run_dir):
+        for r in _jsonl(lot / "evaluations.jsonl"):
+            if r.get("decision"):
+                out[r["question_id"]] = r["decision"]
+    return out
 
 
 @lru_cache(maxsize=None)
 def charger_cas(run_dir: Path) -> dict[str, dict]:
-    return {r["question_id"]: r for lot in _lots_juges(run_dir) for r in _jsonl(lot / "cases.jsonl")}
+    out = {}
+    for lot in _lots_juges(run_dir):
+        for r in _jsonl(lot / "cases.jsonl"):
+            out[r["question_id"]] = r
+    return out
 
 
 @lru_cache(maxsize=None)
@@ -234,7 +242,8 @@ def _agreger_juge(results: Path, catalogue: list, ids: set[str] | None = None) -
                 g[v]["n"] += 1
                 g[v]["stricte"] += strict(dec)
                 g[v]["critique"] += bool(dec["critical_error"]["present"])
-            par[cle] = {k: dict(c) for k, c in _fondre_petits({k: dict(c) for k, c in g.items()}).items()}
+            groupes = {valeur: dict(compteurs) for valeur, compteurs in g.items()}
+            par[cle] = _fondre_petits(groupes)
         l["par"] = par
         rec = charger_recherche(d)
         if rec:
@@ -242,8 +251,10 @@ def _agreger_juge(results: Path, catalogue: list, ids: set[str] | None = None) -
             for qid, r in rec.items():
                 if qid not in jug:
                     continue
-                suff = r.get("sufficient_provided") == "True"
-                croise[("trouve" if suff else "manque") + "_" + ("juste" if strict(jug[qid]) else "faux")] += 1
+                # croisement : preuve complète retrouvée (oui/non) x réponse juste (oui/non)
+                preuve = "trouve" if r.get("sufficient_provided") == "True" else "manque"
+                reponse = "juste" if strict(jug[qid]) else "faux"
+                croise[f"{preuve}_{reponse}"] += 1
             nr = sum(croise.values())
             l["recherche"] = {"n": nr, "suffisant": _taux(croise["trouve_juste"] + croise["trouve_faux"], nr),
                               "croise": dict(croise)}

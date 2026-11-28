@@ -23,3 +23,6 @@ dist/
 
 # logo SFAR : droits de la SFAR, gardé en local seulement
 app/logo_sfar.png
+
+# copie locale du PDF de la RFE servie au chat (réservée au datathon)
+app/static/

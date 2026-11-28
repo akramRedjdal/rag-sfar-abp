@@ -210,10 +210,13 @@ def guide() -> None:
             "termes chirurgicaux, choisit la spécialité, puis l'acte dans ce catalogue. Il ne rédige rien d'autre, "
             "donc ne peut ni inventer un acte ni ajouter un élément clinique. Les sigles des cliniciens sont "
             "développés par le lexique de C8. La recherche porte ensuite sur la question, puis sur l'acte retenu : ce "
-            "que la question trouvait seule reste toujours dans le contexte.\n\n"
-            "Avec Qwen 3.8-27B, sur les 30 cas simulés, les décisions justes passent de 20 à 24 et les abstentions de "
-            "9 à 4, avec une erreur de plus (un patient allergique à la pénicilline reçoit la céfazoline) ; sur les 62 "
-            "questions chiffrées, de 50 à 52 réussites. Un cas vaut 3 points : l'écart reste modeste.")
+            "que la question trouvait seule reste toujours dans le contexte. Si la question parle d'allergie, "
+            "l'encadré allergie de la spécialité de l'acte est placé en tête du contexte.\n\n"
+            "Avec Qwen 3.8-27B, sur les 30 cas simulés, les décisions justes passent de 20 à 25 et les abstentions de "
+            "9 à 4, avec toujours une seule décision erronée : un patient allergique à la pénicilline reçoit la "
+            "céfazoline, le LLM estimant que cette allergie n'impose pas l'alternative prévue par l'encadré allergie, "
+            "pourtant présent dans le contexte. Sur les 62 questions chiffrées, de 50 à 53 réussites. Un cas vaut 3 "
+            "points : l'écart reste modeste.")
 
     with st.expander("Les prompts"):
         st.markdown(

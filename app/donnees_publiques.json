@@ -1939,13 +1939,13 @@
    }
   },
   {
-   "run": "externe_obs30__timothim_c8_rattachement__P02",
+   "run": "externe_obs30__timothim_c8_rattachement_allergie__P02",
    "libelle": "RAG C8 + acte du guide (chat)",
    "famille": "RAG",
    "retenu": false,
    "n": 30,
-   "correct": 24,
-   "incorrect": 2,
+   "correct": 25,
+   "incorrect": 1,
    "abstention": 4,
    "par": {
     "abstention attendue": {
@@ -1955,9 +1955,9 @@
     },
     "molécule": {
      "n": 14,
-     "correct": 10,
-     "incorrect": 2,
-     "retrieval_failure": 2
+     "correct": 11,
+     "retrieval_failure": 2,
+     "incorrect": 1
     }
    }
   }
@@ -2090,18 +2090,18 @@
    }
   },
   {
-   "run": "externe_tous_abp__timothim_c8_rattachement",
+   "run": "externe_tous_abp__timothim_c8_rattachement_allergie",
    "libelle": "RAG C8 + acte du guide (chat)",
    "famille": "RAG",
    "retenu": false,
    "n": 62,
-   "ok": 52,
+   "ok": 53,
    "danger": 0,
    "repondu": 62,
    "par": {
     "qroc": {
      "n": 24,
-     "ok": 22,
+     "ok": 21,
      "danger": 0,
      "repondu": 24
     },
@@ -2113,7 +2113,7 @@
     },
     "complexe": {
      "n": 8,
-     "ok": 5,
+     "ok": 6,
      "danger": 0,
      "repondu": 8
     },
@@ -2125,7 +2125,7 @@
     },
     "impossible": {
      "n": 5,
-     "ok": 2,
+     "ok": 3,
      "danger": 0,
      "repondu": 5
     }

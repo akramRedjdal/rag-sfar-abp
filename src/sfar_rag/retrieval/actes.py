@@ -8,7 +8,8 @@ tableau. Plutôt que de faire réécrire la question librement par un LLM :
    noms commerciaux par le lexique de C8 (474 sigles, 25 noms commerciaux) ;
 3. le LLM choisit parmi ces candidats (liste fermée) : un acte, deux en cas d'hésitation, ou aucun. Il ne rédige rien,
    donc ne peut ni inventer un acte ni ajouter un élément clinique. Réponse illisible : repli sur le 1er candidat.
-La recherche C8 se fait ensuite en mode ajout : passages de la question, puis ceux de l'acte choisi.
+La recherche C8 se fait ensuite en mode ajout : passages de la question, puis ceux de l'acte choisi. Si la question
+parle d'allergie, l'encadré allergie de la spécialité de l'acte est placé juste après le premier passage.
 
 Le catalogue est une donnée tirée de la RFE : il reste en local (data/, non publié).
 """
@@ -41,6 +42,16 @@ def plat(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
+def sans_doublons(elements: list) -> list:
+    """Garde le premier exemplaire de chaque élément, dans l'ordre d'origine."""
+    vus, out = set(), []
+    for e in elements:
+        if e not in vus:
+            vus.add(e)
+            out.append(e)
+    return out
+
+
 def texte_cellule(c: str) -> str:
     c = re.sub(r"<br\s*/?>", " ", c)
     c = html.unescape(re.sub(r"<[^>]+>", " ", c))
@@ -59,7 +70,12 @@ def blocs_par_page(data: Path = DATA) -> dict[int, dict]:
         except (ValueError, SyntaxError):
             continue
         ctx = str(b.get("context_ids") or "")
-        pop = "pédiatrie" if "C_PED" in ctx else "adulte" if "C_ADULTE" in ctx else ""
+        if "C_PED" in ctx:
+            pop = "pédiatrie"
+        elif "C_ADULTE" in ctx:
+            pop = "adulte"
+        else:
+            pop = ""
         for p in orig:
             pages.setdefault(int(p), {"bloc": b["id"], "specialite": b["title"], "population": pop})
     return pages
@@ -132,7 +148,8 @@ class Catalogue:
         self.entrees = entrees
         self.textes = [texte_entree(e) for e in entrees]
         self.index = BM25Index().build(self.textes)
-        self.specialites = list(dict.fromkeys((e["specialite"], e.get("population", "")) for e in entrees))
+        # (spécialité, population) dans l'ordre du guide, chaque couple une seule fois
+        self.specialites = sans_doublons([(e["specialite"], e.get("population", "")) for e in entrees])
 
     def candidats(self, question: str, n: int = N_CANDIDATS) -> list[int]:
         q = requete_actes(question)
@@ -206,10 +223,27 @@ def _appeler(messages, client, modele, appel, max_tokens):
                     raise
                 _REFLEXION_REFUSEE = True
         # réflexion non coupée : marge pour les tokens cachés de réflexion avant la réponse (comme la génération)
-        r = client.chat.completions.create(**{**kw, "max_tokens": max(max_tokens, 4000)})
+        kw["max_tokens"] = max(max_tokens, 4000)
+        r = client.chat.completions.create(**kw)
         return content_text(r.choices[0].message)[0]
     except Exception:
         return ""
+
+
+def numeros_valides(valeurs, maximum: int) -> list[int]:
+    """Numéros renvoyés par le LLM, convertis en entiers, entre 1 et `maximum`, sans doublon. Le reste est ignoré."""
+    numeros = []
+    for v in valeurs or []:
+        if str(v).isdigit() and 1 <= int(v) <= maximum:
+            numeros.append(int(v))
+    return sans_doublons(numeros)
+
+
+def _demander(consigne: str, demande: str, intitule: str, liste: str, client, modele: str, appel) -> dict:
+    """Envoie au LLM la consigne, la demande du clinicien et une liste numérotée ; renvoie l'objet JSON lu (ou {})."""
+    messages = [{"role": "system", "content": consigne},
+                {"role": "user", "content": f"Demande du clinicien :\n{demande}\n\n{intitule} :\n{liste}"}]
+    return _json(_appeler(messages, client, modele, appel, 1500))
 
 
 def rattacher(catalogue: Catalogue, demande: str, client=None, modele: str = "", appel=None,
@@ -220,36 +254,44 @@ def rattacher(catalogue: Catalogue, demande: str, client=None, modele: str = "",
     `appel(messages) -> texte` permet d'injecter l'appel au LLM. Sans LLM ou réponses illisibles : repli sur le
     1er candidat par les mots."""
     texte_demande = echange or demande
-    # 1. spécialité
-    liste_s = "\n".join(f"{n}. {s}" + (f" ({p})" if p else "") for n, (s, p) in enumerate(catalogue.specialites, 1))
-    d1 = _json(_appeler([{"role": "system", "content": SPECIALITE},
-                         {"role": "user", "content": f"Demande du clinicien :\n{texte_demande}\n\n"
-                                                     f"Spécialités du guide :\n{liste_s}"}], client, modele, appel, 1500))
-    decrit = str(d1.get("acte") or "").strip()[:300]
-    nums = [int(c) for c in d1.get("specialites") or [] if str(c).isdigit() and 1 <= int(c) <= len(catalogue.specialites)]
-    specs = [catalogue.specialites[c - 1] for c in dict.fromkeys(nums)][:2]
-    # 2. liste : actes des spécialités choisies + candidats par les mots (question, puis phrase du 1er appel)
-    par_mots = list(dict.fromkeys(catalogue.candidats(demande, 10) + (catalogue.candidats(decrit, 10) if decrit else [])))
-    idx = list(dict.fromkeys(catalogue.actes_de(specs) + par_mots))[:MAX_LISTE]
+
+    # 1. La spécialité, dans la liste fermée des spécialités du guide
+    lignes = []
+    for n, (specialite, population) in enumerate(catalogue.specialites, 1):
+        lignes.append(f"{n}. {specialite} ({population})" if population else f"{n}. {specialite}")
+    d1 = _demander(SPECIALITE, texte_demande, "Spécialités du guide", "\n".join(lignes), client, modele, appel)
+    decrit = str(d1.get("acte") or "").strip()[:300]       # phrase qui décrit l'acte en termes chirurgicaux
+    nums = numeros_valides(d1.get("specialites"), len(catalogue.specialites))
+    specs = [catalogue.specialites[n - 1] for n in nums[:2]]
+
+    # 2. La liste montrée au LLM : les actes des spécialités choisies, plus les meilleurs candidats par les mots
+    #    (sur la question, puis sur la phrase du 1er appel), au cas où la spécialité serait mal choisie
+    par_mots = catalogue.candidats(demande, 10)
+    if decrit:
+        par_mots += catalogue.candidats(decrit, 10)
+    par_mots = sans_doublons(par_mots)
+    idx = sans_doublons(catalogue.actes_de(specs) + par_mots)[:MAX_LISTE]
     cands = [catalogue.entrees[i] for i in idx]
     if not cands:
         return Rattachement("aucun", acte_decrit=decrit, specialites=specs)
+
+    # 3. L'acte, dans cette liste fermée
     liste = "\n".join(f"{n}. {catalogue.textes[i]}" for n, i in enumerate(idx, 1))
-    d2 = _json(_appeler([{"role": "system", "content": CHOIX},
-                         {"role": "user", "content": f"Demande du clinicien :\n{texte_demande}\n\n"
-                                                     f"Actes du guide :\n{liste}"}], client, modele, appel, 1500))
+    d2 = _demander(CHOIX, texte_demande, "Actes du guide", liste, client, modele, appel)
     statut = d2.get("statut")
-    choix = [int(c) for c in d2.get("choix") or [] if str(c).isdigit() and 1 <= int(c) <= len(cands)]
+    choix = numeros_valides(d2.get("choix"), len(cands))
     extra = {"acte_decrit": decrit, "specialites": specs}
     if statut == "aucun":
         return Rattachement("aucun", [], cands, **extra)
     if statut in ("trouve", "ambigu") and choix:
-        retenus = [cands[c - 1] for c in dict.fromkeys(choix)][:2]
+        retenus = [cands[n - 1] for n in choix[:2]]
         if statut == "ambigu" and len(retenus) < 2:
-            statut = "trouve"
+            statut = "trouve"                               # une seule réponse valide : pas d'hésitation à proposer
         return Rattachement(statut, retenus, cands, **extra)
+
+    # Pas de LLM, ou réponses illisibles : repli sur le 1er candidat par les mots
     repli = [catalogue.entrees[i] for i in par_mots[:1]]
-    return Rattachement("repli", repli, cands, **extra)     # pas de LLM, ou réponses illisibles
+    return Rattachement("repli", repli, cands, **extra)
 
 
 class RechercheAvecActe:
@@ -282,4 +324,33 @@ class RechercheAvecActe:
                 if cid not in vus:
                     vus.add(cid)
                     out.append(d)
-        return out
+        tous = getattr(self.exp, "docs", None) or []
+        return inserer_apres_premier(out, encadres_allergie(tous, r.actes, query))
+
+# ----------------------------------------------------------------------------- encadré allergie de la spécialité
+
+ALLERGIE = re.compile(r"allerg|p[ée]nicilline|b[êe]ta-?lactamine", re.I)
+
+
+def encadres_allergie(docs: list, actes: list[dict], question: str, n: int = 1) -> list:
+    """Encadré « En cas d'allergie aux bêtalactamines » de la spécialité de chaque acte retenu, si la question parle
+    d'allergie. Retrouvé dans les passages de C8 par le bloc du guide (identifiant du passage) et la phrase de
+    l'encadré, sans LLM. Le plus court d'abord : c'est l'encadré lui-même plutôt qu'un passage qui le contient."""
+    if not actes or not ALLERGIE.search(question or ""):
+        return []
+    out = []
+    blocs = sans_doublons([a["bloc"] for a in actes if a.get("bloc")])
+    for bloc in blocs:
+        cands = [d for d in docs if f"__{bloc}__" in getattr(d, "chunk_id", "")
+                 and "allergie aux bêtalactamines" in getattr(d, "text", "").lower()]
+        out += sorted(cands, key=lambda d: len(d.text))[:n]
+    return out
+
+
+def inserer_apres_premier(docs: list, ajouts: list) -> list:
+    """Place `ajouts` juste après le premier passage (sans doublon), pour qu'ils ne soient pas coupés par la limite
+    de caractères du contexte."""
+    ids = {getattr(d, "chunk_id", id(d)) for d in ajouts}
+    reste = [d for d in docs if getattr(d, "chunk_id", id(d)) not in ids]
+    return reste[:1] + list(ajouts) + reste[1:]
+

@@ -75,8 +75,10 @@ class _EmbedderEnCache:
         self._progression = progression
 
     def embed_documents(self, texts, batch_size: int = 32):
+        # Le nom du fichier dépend des textes et du modèle : si les fiches ou le modèle changent, on recalcule.
         h = hashlib.sha256(("\n\x00".join(texts) + self._nom).encode("utf-8")).hexdigest()[:16]
         f = CACHE / f"c8_vecteurs_{h}.npy"
+        # La barre de progression ne sert qu'au calcul des fiches, pas aux questions (même méthode) : usage unique.
         progression, self._progression = self._progression, None
         if f.exists():
             if progression:
@@ -103,11 +105,16 @@ class _EmbedderEnCache:
         return vecs
 
     def __getattr__(self, name):
+        # tout le reste (vecteur d'une question, dimension…) est délégué à l'embedder d'origine
         return getattr(self._inner, name)
 
 
 def construire_c8(k: int = 8, data: Path = DATA, progression=None):
-    """Recherche C8 (configuration du système retenu) sur les fiches de la RFE V3.1."""
+    """Recherche C8 (configuration du système retenu) sur les fiches de la RFE V3.1.
+
+    Le moteur C8 crée lui-même son embedder (rag_sfar.retrieval.embedder.build_embedder). Pour garder les vecteurs
+    des fiches sur disque sans modifier ce moteur, on remplace cette fonction le temps de la construction par une
+    version qui enveloppe l'embedder dans _EmbedderEnCache, puis on remet l'originale."""
     import rag_sfar.retrieval.embedder as E
 
     from sfar_rag.parsing.manifest_blocks import load_rfe_blocks
@@ -275,8 +282,7 @@ def repondre(c8, client, modele: str, messages: list[dict], temperature: float =
     requetes, actes, statut = [requete], [], ""
     if catalogue is not None:
         from sfar_rag.retrieval.actes import rattacher, texte_entree
-        r = rattacher(catalogue, requete, echange=_historique(messages),
-                      appel=lambda msgs: _appel(client, modele, msgs, temperature=0.0, max_tokens=300))
+        r = rattacher(catalogue, requete, client=client, modele=modele, echange=_historique(messages))
         statut = r.statut
         if statut == "ambigu" and deja < MAX_QUESTIONS:
             a1, a2 = r.actes[:2]
@@ -287,6 +293,9 @@ def repondre(c8, client, modele: str, messages: list[dict], temperature: float =
         actes = [texte_entree(x) for x in r.actes]
         requetes += actes
     docs = chercher(c8, requetes)
+    if catalogue is not None and actes:
+        from sfar_rag.retrieval.actes import encadres_allergie, inserer_apres_premier
+        docs = inserer_apres_premier(docs, encadres_allergie(getattr(c8, "docs", []), r.actes, requete))
     contexte = format_context(docs)
     n = contexte.count("\n[S") + (1 if contexte.startswith("[S") else 0)
     passages = [(f"S{i}", d.doc_title.split(" — ", 1)[-1], d.filename.split("#")[-1], d.text)

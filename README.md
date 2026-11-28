@@ -254,8 +254,13 @@ de la RFE. La page est visible dans le menu de toutes les installations. Le dial
    choisit la spécialité, puis l'acte, dans ces listes fermées (il ne rédige rien d'autre). S'il hésite entre deux
    actes, l'assistant demande lequel ;
 3. la recherche C8 porte sur les messages du clinicien puis sur l'acte retenu (les passages trouvés par la question
-   sont toujours gardés), puis le LLM répond en les citant. Si la conduite dépend d'un élément non donné (allergie,
+   sont toujours gardés) ; si la question parle d'allergie, l'encadré allergie de la spécialité de l'acte est placé en
+   tête du contexte. Le LLM répond en citant les passages. Si la conduite dépend d'un élément non donné (allergie,
    âge, poids, geste exact, colonisation…), il le demande d'abord ; après deux questions, il répond par cas.
+
+Chaque citation [S1], [S2]… de la réponse est cliquable : elle ouvre le passage, l'extrait de la page du guide où il se
+trouve, avec le passage surligné, et un lien vers le PDF ouvert à cette page, le passage surligné dans le document
+(`src/sfar_rag/guide_pdf.py`). Le PDF reste local (`data/` et `app/static/`, non publiés).
 
 ```bash
 pip install -e ".[dense]"
@@ -277,6 +282,9 @@ de précision et le dialogue sur plusieurs messages n'ont pas été évalués su
 - Prototype de recherche, non destiné à la décision clinique. Le passage cité doit toujours être relu.
 - Le juge automatique n'est pas validé médicalement ; les écarts de moins de 3 à 5 points ne sont pas significatifs.
 - Les 30 cas simulés sont peu nombreux : un cas représente 3 points.
+- Notation des 30 cas : depuis le 28/11, `scripts/eval_observations.py` reconnaît aussi l'abréviation « pas d'ABP ».
+  Avec cette version, le LLM seul passe de 16 à 17 bonnes décisions ; les autres méthodes ne changent pas. Les
+  chiffres affichés restent ceux de la notation d'origine.
 - Le PDF de la RFE et les jeux de questions sont réservés à l'usage du datathon.
 
 ## Licence

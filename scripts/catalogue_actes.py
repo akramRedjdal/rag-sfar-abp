@@ -51,6 +51,14 @@ def correspond(attendue: str, e: dict) -> bool:
     return bool(a) and sum(m in b for m in a) / len(a) >= 0.75
 
 
+def position_bonne_ligne(classement: list[int], cat: list[dict], attendues: list[str]) -> int | None:
+    """Position (0 = premier) du premier acte du classement qui correspond à une des lignes attendues, sinon None."""
+    for pos, i in enumerate(classement):
+        if any(correspond(a, cat[i]) for a in attendues):
+            return pos
+    return None
+
+
 def mesurer() -> None:
     sys.path.insert(0, str(RACINE / "src"))
     import numpy as np
@@ -67,7 +75,8 @@ def mesurer() -> None:
         if rows:
             p = r.get("proposed") or {}
             questions.append((r["question_id"], p.get("question", ""), rows))
-    couvertes = [q for q in questions if any(correspond(a, e) for a in q[2] for e in cat)]
+    # questions dont la ligne attendue existe dans le catalogue (on ne peut pas faire mieux que cette borne)
+    couvertes = [q for q in questions if position_bonne_ligne(list(range(len(cat))), cat, q[2]) is not None]
     print(f"{len(questions)} questions avec ligne attendue ; ligne présente dans le catalogue : "
           f"{len(couvertes)}/{len(questions)} (borne haute)")
 
@@ -94,6 +103,7 @@ def mesurer() -> None:
                 score[i] = score.get(i, 0) + 1 / (k + pos + 1)
         return sorted(score, key=lambda i: -score[i])
 
+    # chaque méthode : question -> actes du catalogue classés du plus proche au moins proche
     methodes = {
         "mots (BM25)": lambda q: rang_bm25(q, False),
         "mots + lexique": lambda q: rang_bm25(q, True),
@@ -102,16 +112,17 @@ def mesurer() -> None:
         "fusion mots + sens, lexique": lambda q: fusion(rang_bm25(q, True), rang_dense(q, True)),
     }
     K = (1, 5, 10, 20)
-    for nom_jeu, jeu in (("toutes (couvertes)", couvertes), ("variantes -V", [q for q in couvertes if q[0].endswith("-V")])):
+    variantes = [q for q in couvertes if q[0].endswith("-V")]      # formulations proches de celles d'un clinicien
+    for nom_jeu, jeu in (("toutes (couvertes)", couvertes), ("variantes -V", variantes)):
         print(f"\n== {nom_jeu} : {len(jeu)} questions")
         print(f"{'méthode':<30}" + "".join(f"{'@' + str(k):>8}" for k in K))
         for nom, f in methodes.items():
             trouves = {k: 0 for k in K}
             for _, q, rows in jeu:
-                rg = f(q)[: max(K)]
-                pos = next((p for p, i in enumerate(rg) if any(correspond(a, cat[i]) for a in rows)), None)
+                pos = position_bonne_ligne(f(q)[: max(K)], cat, rows)
                 for k in K:
-                    trouves[k] += pos is not None and pos < k
+                    if pos is not None and pos < k:     # la bonne ligne est parmi les k premiers candidats
+                        trouves[k] += 1
             print(f"{nom:<30}" + "".join(f"{trouves[k] / max(len(jeu), 1):>8.0%}" for k in K))
 
 
@@ -164,7 +175,8 @@ def plafond(budget: int = 12000) -> None:
         cand = [i for i, _ in bm.search(expand_medical_query(q)[0], top_k=20)]
         base = c8.search(q)
         top1 = union(base, c8.search(textes[cand[0]])) if cand else base
-        bonne = next((i for i in cand if any(correspond(a, cat[i]) for a in rows)), None)
+        pos = position_bonne_ligne(cand, cat, rows)
+        bonne = cand[pos] if pos is not None else None        # bonne ligne si elle est parmi les 20 candidats
         ideal = union(base, c8.search(textes[bonne])) if bonne is not None else base
         etat = {}
         for c, docs in (("A", base), ("B", top1), ("C", ideal)):
