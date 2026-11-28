@@ -44,8 +44,23 @@ def disponible() -> bool:
 
 
 @st.cache_resource(show_spinner=False)
-def _recherche(_progression):
-    _progression("Ouverture du guide SFAR…")
+def _recherche():
+    suivi = st.empty()
+
+    def progression(libelle, fraction=None):
+        if fraction is None:
+            suivi.info(libelle)
+        else:
+            suivi.progress(fraction, text=libelle)
+
+    try:
+        progression("L’assistant prépare le guide SFAR pour la recherche. Le premier chargement peut prendre quelques minutes.")
+        return _charger_recherche(progression)
+    finally:
+        suivi.empty()
+
+
+def _charger_recherche(progression):
     from sfar_rag import chat as C
     data = _corpus_local()
     if data is None:
@@ -61,7 +76,7 @@ def _recherche(_progression):
             raise RuntimeError("Accès au corpus impossible. Vérifiez le dataset privé et son jeton de lecture dans Streamlit.") from exc
         if not (data / "manifest.json").is_file() or not (data / "pages_md" / "page_001.md").is_file():
             raise RuntimeError("Le dataset doit contenir manifest.json et le dossier pages_md à sa racine.")
-    return C.construire_c8(data=data, progression=_progression)
+    return C.construire_c8(data=data, progression=progression)
 
 
 @st.cache_data(show_spinner=False)
@@ -217,23 +232,12 @@ def afficher() -> None:
         return
     _message(msgs[-1], len(msgs) - 1)
     with st.chat_message("assistant", avatar=LOGO_SFAR):
-        suivi = st.empty()
-
-        def progression(libelle, fraction=None):
-            if fraction is None:
-                suivi.info(libelle)
-            else:
-                suivi.progress(fraction, text=libelle)
-
         try:
-            with st.spinner("Au premier démarrage, la préparation du guide peut prendre quelques minutes."):
-                c8 = _recherche(progression)
+            c8 = _recherche()
         except Exception as e:
             msgs.pop()
             st.error(f"Assistant indisponible : {e}")
             return
-        finally:
-            suivi.empty()
 
         with st.spinner("Recherche dans la RFE et rédaction de la réponse…"):
             try:
