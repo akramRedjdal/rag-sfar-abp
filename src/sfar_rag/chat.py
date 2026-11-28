@@ -85,7 +85,7 @@ class _EmbedderEnCache:
         return getattr(self._inner, name)
 
 
-def construire_c8(k: int = 8):
+def construire_c8(k: int = 8, data: Path = DATA):
     """Recherche C8 (configuration du système retenu) sur les fiches de la RFE V3.1."""
     import rag_sfar.retrieval.embedder as E
 
@@ -95,7 +95,7 @@ def construire_c8(k: int = 8):
     origine = E.build_embedder
     E.build_embedder = lambda *a, **kw: _EmbedderEnCache(origine(*a, **kw), str(a) + str(kw))
     try:
-        return X.TimothimC8(load_rfe_blocks(DATA / "manifest.json", DATA / "pages_md"), DENSE, RERANKER, final_top_k=k)
+        return X.TimothimC8(load_rfe_blocks(data / "manifest.json", data / "pages_md"), DENSE, RERANKER, final_top_k=k)
     finally:
         E.build_embedder = origine
 

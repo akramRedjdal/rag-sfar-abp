@@ -1,8 +1,4 @@
-"""Onglet « Chat » : recherche C8 + LLM, qui demande les éléments manquants (utilisé par streamlit_app.py et chat.py).
-
-Disponible seulement en local : il demande la RFE dans data/rfe-3.1/ (manifest.json et pages_md/) et les dépendances
-de la recherche (pip install -e ".[dense]").
-"""
+"""Interface de dialogue avec la RFE locale ou hébergée dans un dataset privé."""
 from __future__ import annotations
 
 import importlib.util
@@ -17,8 +13,6 @@ import interface
 RACINE = Path(__file__).resolve().parents[1]
 if str(RACINE / "src") not in sys.path:
     sys.path.insert(0, str(RACINE / "src"))
-if (Path.home() / ".cache/huggingface/hub").exists():
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
 FOURNISSEURS = {"API Mistral": ("mistral", "mistral-small-latest"), "Ollama (local)": ("ollama", "mistral:latest"),
                 "Autre serveur compatible OpenAI": ("autre", "")}
@@ -34,19 +28,37 @@ GUIDE = "https://sfar.org/download/antibioprophylaxie-en-chirurgie-et-medecine-i
 ETIQUETTES = {"question": "Demande de précision", "reponse": "Réponse", "conversation": "Message automatique"}
 
 
-def disponible() -> bool:
-    """Vrai si la RFE et les dépendances de la recherche C8 sont présentes (sans les importer)."""
+def _corpus_local() -> Path | None:
     data = RACINE / "data" / "rfe-3.1"
-    if not (data / "manifest.json").is_file() or not (data / "pages_md" / "page_001.md").is_file():
-        return False
-    return all(importlib.util.find_spec(m) for m in ("sentence_transformers", "rag_sfar", "openai"))
+    if (data / "manifest.json").is_file() and (data / "pages_md" / "page_001.md").is_file():
+        return data
+    return None
+
+
+def disponible() -> bool:
+    corpus = _corpus_local() or os.environ.get("SFAR_DATASET")
+    return bool(corpus) and all(importlib.util.find_spec(m) for m in ("sentence_transformers", "rag_sfar", "openai"))
 
 
 @st.cache_resource(show_spinner="Préparation de la recherche C8 : environ 100 s au premier lancement, "
                                 "quelques secondes ensuite…")
 def _recherche():
     from sfar_rag import chat as C
-    return C.construire_c8()
+    data = _corpus_local()
+    if data is None:
+        from huggingface_hub import snapshot_download
+
+        try:
+            data = Path(snapshot_download(
+                repo_id=os.environ["SFAR_DATASET"], repo_type="dataset",
+                token=os.environ["SFAR_DATASET_TOKEN"],
+                allow_patterns=["manifest.json", "pages_md/page_*.md"],
+            ))
+        except Exception as exc:
+            raise RuntimeError("Accès au corpus impossible. Vérifiez le dataset privé et son jeton de lecture dans Streamlit.") from exc
+        if not (data / "manifest.json").is_file() or not (data / "pages_md" / "page_001.md").is_file():
+            raise RuntimeError("Le dataset doit contenir manifest.json et le dossier pages_md à sa racine.")
+    return C.construire_c8(data=data)
 
 
 @st.cache_data(show_spinner=False)
@@ -109,7 +121,7 @@ def afficher() -> None:
         base_url, cle = None, None
         if fournisseur == "mistral":
             if os.environ.get("MISTRAL_API_KEY"):
-                st.caption("Clé MISTRAL_API_KEY lue dans le terminal.")
+                st.caption("Clé API Mistral configurée.")
             else:
                 cle = st.text_input("Clé API Mistral", type="password", key="chat_cle",
                                     help="Gardée en mémoire le temps de la session, jamais écrite dans un fichier. "
@@ -168,7 +180,7 @@ def afficher() -> None:
                                   temperature=temperature, exemples=_exemples_p02())
             except Exception as e:  # erreur du LLM (clé, réseau, modèle inconnu…)
                 msgs.pop()
-                st.error(f"Erreur du LLM : {e}")
+                st.error(f"Assistant indisponible : {e}")
                 return
         m = {"role": "assistant", "content": tour.texte, "type": tour.type, "requete": tour.requete,
              "passages": tour.passages}
