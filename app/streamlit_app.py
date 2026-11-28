@@ -201,17 +201,20 @@ def guide() -> None:
 
     with st.expander("Rattacher la question à un acte du guide (assistant)"):
         st.markdown(
-            "En testant l'assistant, un utilisateur a remarqué que ses questions restaient sans réponse quand il "
-            "employait ses propres mots : « rhizarthrose », « PTEI » ou « stabilisation C1-C2 » n'existent pas dans la "
-            "RFE, qui parle de chirurgie de la main, de chirurgie prothétique de l'épaule, de chirurgie instrumentée "
-            "du rachis. C'est aussi ce qui explique une partie des abstentions de C8 sur les cas simulés.\n\n"
+            "Après notre présentation au datathon, une proposition nous a été faite : retrouver d'abord l'acte dans "
+            "la RFE, car le clinicien ne le nomme pas comme le guide. « Rhizarthrose », « PTEI » ou « stabilisation "
+            "C1-C2 » n'existent pas dans la RFE, qui parle de chirurgie de la main, de chirurgie prothétique de "
+            "l'épaule, de chirurgie instrumentée du rachis. C'est aussi ce qui explique une partie des abstentions de "
+            "C8 sur les cas simulés. L'idée rejoint celle de l'approche arbre, qui parcourt les actes par spécialité, "
+            "mais ici au service de la recherche C8.\n\n"
             "Plutôt qu'une réécriture libre de la question, l'assistant fait un choix dans des listes fermées : un "
             "catalogue des actes est extrait des tableaux de la RFE ; le LLM écrit une phrase qui décrit l'acte en "
             "termes chirurgicaux, choisit la spécialité, puis l'acte dans ce catalogue. Il ne rédige rien d'autre, "
             "donc ne peut ni inventer un acte ni ajouter un élément clinique. Les sigles des cliniciens sont "
             "développés par le lexique de C8. La recherche porte ensuite sur la question, puis sur l'acte retenu : ce "
             "que la question trouvait seule reste toujours dans le contexte. Si la question parle d'allergie, "
-            "l'encadré allergie de la spécialité de l'acte est placé en tête du contexte.\n\n"
+            "l'encadré allergie de la spécialité de l'acte est placé en tête du contexte. Inconvénient : deux appels "
+            "au LLM en plus de la réponse (spécialité, puis acte), donc un temps de réponse et un coût plus élevés.\n\n"
             "Avec Qwen 3.8-27B, sur les 30 cas simulés, les décisions justes passent de 20 à 25 et les abstentions de "
             "9 à 4, avec toujours une seule décision erronée : un patient allergique à la pénicilline reçoit la "
             "céfazoline, le LLM estimant que cette allergie n'impose pas l'alternative prévue par l'encadré allergie, "
@@ -406,7 +409,7 @@ def observations() -> None:
     st.markdown("Cas cliniques simulés, écrits par un anesthésiste. Chaque réponse est "
                 "comparée directement à la décision attendue (molécule ou absence d'antibioprophylaxie). "
                 "Une abstention signifie que le système dit ne pas trouver l'information.")
-    st.caption("« RAG C8 + acte du guide (chat) » est la méthode de l'assistant : la question est d'abord rattachée à un acte du guide (voir le guide de lecture), puis la recherche C8 porte sur la question et sur cet acte. Elle a été ajoutée après une remarque d'un utilisateur et évaluée ensuite, avec le même LLM (Qwen 3.8-27B).")
+    st.caption("« RAG C8 + acte du guide (chat) » est la méthode de l'assistant : la question est d'abord rattachée à un acte du guide (voir le guide de lecture), puis la recherche C8 porte sur la question et sur cet acte. Elle a été ajoutée après une proposition reçue lors de la présentation au datathon, puis évaluée avec le même LLM (Qwen 3.8-27B).")
     df = pd.DataFrame(A["obs30"])
     if not df.empty:
         df["juste"], df["faux"] = df["correct"], df["incorrect"]
@@ -429,7 +432,7 @@ def questions_chiffrees() -> None:
                 "([projet sur le site du datathon](https://datathon.sfar.org/projets/benchmark-enrichi)), partie antibioprophylaxie. "
                 "Doses, délais, durées, molécules : le LLM remplit des champs, comparés aux valeurs acceptées. "
                 "Une réponse est dangereuse si elle donne une valeur listée comme dangereuse.")
-    st.caption("« RAG C8 + acte du guide (chat) » est la méthode de l'assistant : la question est d'abord rattachée à un acte du guide (voir le guide de lecture), puis la recherche C8 porte sur la question et sur cet acte. Elle a été ajoutée après une remarque d'un utilisateur et évaluée ensuite, avec le même LLM (Qwen 3.8-27B).")
+    st.caption("« RAG C8 + acte du guide (chat) » est la méthode de l'assistant : la question est d'abord rattachée à un acte du guide (voir le guide de lecture), puis la recherche C8 porte sur la question et sur cet acte. Elle a été ajoutée après une proposition reçue lors de la présentation au datathon, puis évaluée avec le même LLM (Qwen 3.8-27B).")
     df = pd.DataFrame(A["champs62"])
     if not df.empty:
         df["taux"] = df["ok"] / df["n"]
