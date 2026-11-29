@@ -23,7 +23,8 @@ BENCH200 = [
     ("03_benchmark_valide_qwen", "serveur_bench200__aucune__P02", "LLM seul", "contrôle", False),
     ("03_benchmark_valide_qwen", "serveur_bench200__timothim_c8__P02", "RAG C8", "RAG", True),
     ("03_benchmark_valide_qwen", "serveur_bench200__timothim_c10_crag__P02", "RAG C10 + CRAG", "RAG", False),
-    ("03_benchmark_valide_qwen", "serveur_bench200__oracle__P02", "Oracle (passages de référence)", "contrôle", False),
+    ("03_benchmark_valide_qwen", "serveur_bench200__oracle__P02", "Oracle", "contrôle", False),
+    ("03_benchmark_valide_qwen", "serveur_bench200__timothim_c8_acte__P02", "RAG C8 + acte du guide (chat)", "RAG", False),
 ]
 BENCH171 = [
     ("02_benchmark_171_qwen", "serveur__timothim_c8__P02", "RAG C8", "RAG", True),
@@ -34,14 +35,14 @@ OBS30 = [
     ("04_validation_externe", "externe_obs30__timothim_c8__P02", "RAG C8", "RAG", True),
     ("04_validation_externe", "externe_obs30__c10__P02", "RAG C10 (contexte 30 000 car.)", "RAG", False),
     ("04_validation_externe", "externe_obs30__c10__production", "RAG C10, protocole production", "RAG", False),
-    ("04_validation_externe", "externe_obs30__oracle__P02", "Oracle (passages de référence)", "contrôle", False),
-    ("04_validation_externe", "externe_obs30__timothim_c8_rattachement_allergie__P02", "RAG C8 + acte du guide (chat)", "RAG", False),
+    ("04_validation_externe", "externe_obs30__oracle__P02", "Oracle", "contrôle", False),
+    ("04_validation_externe", "externe_obs30__timothim_c8_acte__P02", "RAG C8 + acte du guide (chat)", "RAG", False),
 ]
 CHAMPS62 = [
     ("04_validation_externe", "externe_tous_abp__aucune", "LLM seul", "contrôle", False),
     ("04_validation_externe", "externe_tous_abp__timothim_c8", "RAG C8", "RAG", True),
-    ("04_validation_externe", "externe_tous_abp__oracle_section", "Oracle approché (C8 guidé par la rubrique)", "contrôle", False),
-    ("04_validation_externe", "externe_tous_abp__timothim_c8_rattachement_allergie", "RAG C8 + acte du guide (chat)", "RAG", False),
+    ("04_validation_externe", "externe_tous_abp__oracle_section", "Oracle approché", "contrôle", False),
+    ("04_validation_externe", "externe_tous_abp__timothim_c8_acte", "RAG C8 + acte du guide (chat)", "RAG", False),
 ]
 CAMPAGNE = "01_campagne_26-11_mistral"
 

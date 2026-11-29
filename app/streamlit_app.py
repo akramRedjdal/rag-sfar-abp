@@ -211,15 +211,18 @@ def guide() -> None:
             "catalogue des actes est extrait des tableaux de la RFE ; le LLM écrit une phrase qui décrit l'acte en "
             "termes chirurgicaux, choisit la spécialité, puis l'acte dans ce catalogue. Il ne rédige rien d'autre, "
             "donc ne peut ni inventer un acte ni ajouter un élément clinique. Les sigles des cliniciens sont "
-            "développés par le lexique de C8. La recherche porte ensuite sur la question, puis sur l'acte retenu : ce "
-            "que la question trouvait seule reste toujours dans le contexte. Si la question parle d'allergie, "
-            "l'encadré allergie de la spécialité de l'acte est placé en tête du contexte. Inconvénient : deux appels "
+            "développés par le lexique de C8. La recherche porte ensuite sur la question et sur l'acte retenu. Le "
+            "contexte commence par le meilleur passage de la question, puis les passages de l'acte et, si la question "
+            "parle d'allergie, l'encadré allergie de la spécialité, pour qu'ils ne soient pas coupés par la limite "
+            "de 12 000 caractères ; viennent ensuite les autres passages. Inconvénient : deux appels "
             "au LLM en plus de la réponse (spécialité, puis acte), donc un temps de réponse et un coût plus élevés.\n\n"
-            "Avec Qwen 3.8-27B, sur les 30 cas simulés, les décisions justes passent de 20 à 25 et les abstentions de "
-            "9 à 4, avec toujours une seule décision erronée : un patient allergique à la pénicilline reçoit la "
-            "céfazoline, le LLM estimant que cette allergie n'impose pas l'alternative prévue par l'encadré allergie, "
-            "pourtant présent dans le contexte. Sur les 62 questions chiffrées, de 50 à 53 réussites. Un cas vaut 3 "
-            "points : l'écart reste modeste.")
+            "Avec Qwen 3.8-27B, sur les 30 cas simulés, les décisions justes passent de 20 à 23 et les abstentions de "
+            "9 à 5, avec 2 décisions erronées au lieu d'une. L'une concerne un patient allergique à la pénicilline "
+            "qui reçoit la céfazoline : le LLM estime que cette allergie n'impose pas l'alternative prévue par "
+            "l'encadré allergie, pourtant présent dans le contexte. Sur les 62 questions chiffrées, de 50 à 53 "
+            "réussites ; sur le benchmark de développement, de 171 à 173 réussites strictes sur 193, avec 13 erreurs "
+            "critiques dans les deux cas. Un cas vaut 3 points et, avec les mêmes passages, le LLM change de décision "
+            "sur quelques cas d'un lancement à l'autre : l'écart reste modeste.")
 
     with st.expander("Les prompts"):
         st.markdown(
@@ -240,7 +243,7 @@ def guide() -> None:
             "Pour mesurer ce qu'apporte le RAG, le même LLM et le même prompt sont testés dans trois conditions :\n\n"
             "- **LLM seul** : aucun passage. C'est la borne basse.\n"
             "- **RAG C8** : les passages retrouvés par C8.\n"
-            "- **Oracle (passages de référence)** : on donne directement au LLM le passage de référence attendu pour chaque question. "
+            "- **Oracle** : on donne directement au LLM le passage de référence attendu pour chaque question. "
             "C'est la borne haute de la recherche : une recherche parfaite.\n\n"
             "Pour les 62 questions chiffrées, il n'existe pas de passage de référence : l’Oracle approché utilise la recherche C8 "
             "guidée par l'emplacement de la réponse dans la RFE (chapitre, recommandation).\n\n"
@@ -264,6 +267,7 @@ def ligne(liste: list, run_contient: str) -> dict | None:
 # ----------------------------------------------------------------------------- 1. vue d'ensemble
 
 PROJET_RAG = "https://datathon.sfar.org/projets/rag-sfar"
+RFE = "https://sfar.org/download/antibioprophylaxie-en-chirurgie-et-medecine-interventionnelle/"
 VISITE = [  # (clé de page, ce qu'on y trouve)
     ("benchmark", "Résultats sur le benchmark de développement (200 questions relues par des médecins, notées par un "
                   "LLM juge) : par méthode, par type de question, et lien entre passages retrouvés et réponses justes."),
@@ -286,7 +290,7 @@ def presentation() -> None:
     st.markdown(
         f"Ce projet du groupe 2 du [Datathon SFAR 2026]({interface.DATATHON}) répond au défi "
         f"[« Un RAG sur les recommandations de la SFAR »]({PROJET_RAG}). Il construit un assistant qui répond aux "
-        "questions d'antibioprophylaxie chirurgicale à partir de la RFE SFAR/SPILF Antibioprophylaxie V3.1 : le "
+        f"questions d'antibioprophylaxie chirurgicale à partir de la [RFE SFAR/SPILF Antibioprophylaxie V3.1]({RFE}) : le "
         "système retrouve les passages utiles du guide, puis un modèle de langage (LLM) répond à partir de ces seuls "
         "passages, en les citant. Ce tableau de bord compare plusieurs façons de construire ce système et mesure ce "
         "qu'il apporte au LLM seul, sur trois jeux de questions.")
@@ -306,6 +310,11 @@ def presentation() -> None:
 def synthese() -> None:
     presentation()
     st.subheader("C8, la méthode retenue pour le chatbot")
+    st.markdown("Un RAG (génération augmentée par recherche) enchaîne quatre étapes : lecture du PDF, découpage du "
+                "guide en passages, recherche des passages utiles, réponse du LLM. Les noms C0 à C10 désignent les "
+                "méthodes de recherche testées, chacune ajoutant une brique à la précédente (détail dans le guide de "
+                "lecture). C8 combine une recherche par mots, par sens et par fragments de mots, puis vérifie que "
+                "chaque élément clinique de la question (allergie, obésité, enfant…) est couvert par un passage.")
     st.markdown("C8 et C10 obtiennent **171 réussites strictes sur 193**. Sur les cas cliniques, C10 gagne "
                 "une décision juste (21/30 contre 20/30) avec un contexte environ trois fois plus long. "
                 "Ce compromis motive le choix de C8.")
@@ -316,10 +325,10 @@ def synthese() -> None:
     tx = lambda l, num, den="n": (l[num] / l[den]) if l else None  # noqa: E731
     mesures = st.columns(3)
     for col, methode, libelle in zip(mesures, ("aucune", "timothim_c8", "oracle"),
-                                    ("LLM seul", "RAG C8 · méthode retenue", "Oracle (passages de référence)")):
+                                    ("LLM seul", "RAG C8 · méthode retenue", "Oracle¹")):
         resultat = b[methode]
         col.metric(libelle, pct(resultat and resultat["stricte"]))
-    st.caption(f"Réussite stricte sur les {communs[0]['n']} questions jugées pour les quatre méthodes." if communs
+    st.caption(f"Réussite stricte sur les {communs[0]['n']} questions jugées pour toutes les méthodes." if communs
                else "Réussite stricte parmi les réponses jugées de chaque méthode.")
     st.subheader("Résultats par jeu de questions")
     vue = pd.DataFrame([
@@ -339,24 +348,23 @@ def synthese() -> None:
     tableau(vue, {"Jeu de questions": "Jeu de questions", "Mesure": "Mesure", "LLM seul": "LLM seul",
                   "RAG C8": "RAG C8 (retenu)", "Passages de référence": "Oracle¹"},
             pourcent=["LLM seul", "RAG C8", "Passages de référence"])
-    st.caption("¹ Oracle (passages de référence) sur le benchmark et les cas simulés. "
-               "Oracle approché (C8 guidé par la rubrique) sur les 62 questions chiffrées.")
+    st.caption("¹ L'oracle est un contrôle : la recherche est remplacée par le passage de la RFE attendu pour chaque "
+               "question, donné directement au LLM, sans les en-têtes du tableau. Les 62 questions chiffrées n'ont pas "
+               "de passage attendu : l'oracle approché y utilise la recherche C8, guidée par l'emplacement de la "
+               "réponse dans la RFE (chapitre, recommandation).")
     st.markdown(
         "- Sur le benchmark, les erreurs dangereuses passent de "
         f"{pct(b['aucune'] and b['aucune']['critique'])} sans RAG à {pct(b['timothim_c8'] and b['timothim_c8']['critique'])} avec RAG.\n"
         "- Sur les 30 cas simulés, le RAG ne se trompe presque jamais de molécule ; quand il échoue, il s'abstient, "
         "faute d'avoir retrouvé l'acte (le clinicien n'emploie pas les mots du guide).\n"
-        "- L’Oracle (passages de référence) fait moins bien que le RAG sur le benchmark : sans les en-têtes du tableau "
+        "- L’oracle fait moins bien que le RAG sur le benchmark : sans les en-têtes du tableau "
         "ni l'encadré allergie, le passage ne suffit pas au LLM.\n"
-        "- Pour les 62 questions chiffrées, il n'existe pas de passage de référence : l’Oracle approché utilise la recherche C8 "
-        "guidée par l'emplacement de la réponse dans la RFE.")
+        "- Sur les 62 questions chiffrées, l’oracle approché fait à peine mieux que C8.")
 
 # ----------------------------------------------------------------------------- 2. benchmark de développement
 
 def benchmark() -> None:
     st.subheader("Benchmark de développement · 200 questions relues par des médecins")
-    st.caption("Après exclusion des cinq exemples du prompt P02 et de leurs deux variantes, "
-               "193 questions sont soumises à Qwen 3.8-27B.")
     resultats = A["bench200"]
     communs = A.get("bench200_communs")
     if communs and any(r["n"] != communs[0]["n"] for r in resultats):
@@ -409,7 +417,6 @@ def observations() -> None:
     st.markdown("Cas cliniques simulés, écrits par un anesthésiste. Chaque réponse est "
                 "comparée directement à la décision attendue (molécule ou absence d'antibioprophylaxie). "
                 "Une abstention signifie que le système dit ne pas trouver l'information.")
-    st.caption("« RAG C8 + acte du guide (chat) » est la méthode de l'assistant : la question est d'abord rattachée à un acte du guide (voir le guide de lecture), puis la recherche C8 porte sur la question et sur cet acte. Elle a été ajoutée après une proposition reçue lors de la présentation au datathon, puis évaluée avec le même LLM (Qwen 3.8-27B).")
     df = pd.DataFrame(A["obs30"])
     if not df.empty:
         df["juste"], df["faux"] = df["correct"], df["incorrect"]
@@ -432,7 +439,6 @@ def questions_chiffrees() -> None:
                 "([projet sur le site du datathon](https://datathon.sfar.org/projets/benchmark-enrichi)), partie antibioprophylaxie. "
                 "Doses, délais, durées, molécules : le LLM remplit des champs, comparés aux valeurs acceptées. "
                 "Une réponse est dangereuse si elle donne une valeur listée comme dangereuse.")
-    st.caption("« RAG C8 + acte du guide (chat) » est la méthode de l'assistant : la question est d'abord rattachée à un acte du guide (voir le guide de lecture), puis la recherche C8 porte sur la question et sur cet acte. Elle a été ajoutée après une proposition reçue lors de la présentation au datathon, puis évaluée avec le même LLM (Qwen 3.8-27B).")
     df = pd.DataFrame(A["champs62"])
     if not df.empty:
         df["taux"] = df["ok"] / df["n"]
@@ -448,9 +454,19 @@ def questions_chiffrees() -> None:
 
 def composants() -> None:
     st.subheader("Choix des composants, un par un")
-    st.markdown("Campagne du 26/11 sur un benchmark historique (171 questions, dont 166 évaluées : les 5 exemples du "
-                "prompt P02 sont exclus), avec le LLM mistral-small : on change la lecture du PDF, le découpage, la "
-                "recherche ou le prompt, le reste étant identique.")
+    st.markdown("Un RAG enchaîne quatre étapes. Pour chacune, plusieurs solutions étaient possibles :")
+    st.markdown(
+        "| Étape | Options comparées | Retenu |\n"
+        "|---|---|---|\n"
+        "| 1. Lecture du PDF | pdftotext (texte brut) ; PyMuPDF (reconstruit les tableaux) ; Docling (OCR) | PyMuPDF |\n"
+        "| 2. Découpage en passages | blocs de 250 mots ; par titres ; une fiche par ligne de tableau | une fiche par ligne |\n"
+        "| 3. Recherche | par mots (BM25) ; par sens (plongements) ; mots + sens ; avec reclassement ; "
+        "moteurs C8, C9, C10 ; approche arbre | C8 |\n"
+        "| 4. Prompt du LLM | P01 sans exemple ; P02 avec exemples ; P03 raisonnement pas à pas ; "
+        "réponse détaillée ; prompt du moteur C8 | P02 |")
+    st.markdown("Méthode : campagne du 26/11 sur un benchmark historique (171 questions, dont 166 évaluées : les 5 "
+                "exemples du prompt P02 sont exclus), avec le LLM mistral-small. On change un seul composant à la fois, "
+                "le reste étant identique, et on mesure la réussite stricte.")
     st.caption("Le benchmark historique reprend les 171 questions d'un benchmark public d'antibioprophylaxie ([dépôt](https://github.com/tomboulier/antibioprophylaxie-LLM-benchmark)), complétées pendant le datathon par les preuves attendues dans la RFE V3.1. Le benchmark de développement (200 questions) en est la version suivante : les mêmes 171 questions, dont 34 réponses de référence corrigées après relecture par des médecins, et 29 variantes qui posent la même question autrement (par exemple « PTH » au lieu de « prothèse totale de hanche »).")
     sy = pd.DataFrame(A["campagne"]["systemes"])
     re_ = pd.DataFrame(A["campagne"]["recherche"])

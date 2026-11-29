@@ -555,7 +555,7 @@
   },
   {
    "run": "serveur_bench200__oracle__P02",
-   "libelle": "Oracle (passages de référence)",
+   "libelle": "Oracle",
    "famille": "contrôle",
    "retenu": false,
    "n": 193,
@@ -735,6 +735,191 @@
      "trouve_faux": 39,
      "manque_faux": 2,
      "manque_juste": 11
+    }
+   }
+  },
+  {
+   "run": "serveur_bench200__timothim_c8_acte__P02",
+   "libelle": "RAG C8 + acte du guide (chat)",
+   "famille": "RAG",
+   "retenu": false,
+   "n": 193,
+   "reponses": 193,
+   "stricte": 0.8964,
+   "critique": 0.0674,
+   "exact": 0.8964,
+   "complet": 0.943,
+   "comportement": 0.9689,
+   "par": {
+    "primary_category": {
+     "réponse directe": {
+      "n": 6,
+      "stricte": 5,
+      "critique": 0
+     },
+     "dépend d'une condition": {
+      "n": 60,
+      "stricte": 53,
+      "critique": 2
+     },
+     "négation": {
+      "n": 57,
+      "stricte": 54,
+      "critique": 3
+     },
+     "lecture de tableau": {
+      "n": 61,
+      "stricte": 54,
+      "critique": 7
+     },
+     "plusieurs passages à combiner": {
+      "n": 6,
+      "stricte": 4,
+      "critique": 1
+     },
+     "Autres": {
+      "n": 3,
+      "stricte": 3,
+      "critique": 0
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 20,
+      "stricte": 17,
+      "critique": 1
+     },
+     "ORL, maxillo-faciale": {
+      "n": 31,
+      "stricte": 25,
+      "critique": 3
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 15,
+      "stricte": 14,
+      "critique": 0
+     },
+     "Ophtalmologie": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 13,
+      "stricte": 11,
+      "critique": 2
+     },
+     "Vasculaire": {
+      "n": 12,
+      "stricte": 12,
+      "critique": 0
+     },
+     "Thoracique": {
+      "n": 8,
+      "stricte": 7,
+      "critique": 1
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 31,
+      "stricte": 29,
+      "critique": 2
+     },
+     "Chirurgie plastique": {
+      "n": 13,
+      "stricte": 13,
+      "critique": 0
+     },
+     "Digestif": {
+      "n": 30,
+      "stricte": 29,
+      "critique": 0
+     },
+     "Urologie": {
+      "n": 14,
+      "stricte": 10,
+      "critique": 4
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 26,
+      "stricte": 26,
+      "critique": 0
+     },
+     "moyenne": {
+      "n": 139,
+      "stricte": 123,
+      "critique": 13
+     },
+     "difficile": {
+      "n": 28,
+      "stricte": 24,
+      "critique": 0
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 91,
+      "stricte": 84,
+      "critique": 6
+     },
+     "adulte et enfant": {
+      "n": 52,
+      "stricte": 49,
+      "critique": 2
+     },
+     "non précisé": {
+      "n": 35,
+      "stricte": 29,
+      "critique": 1
+     },
+     "pédiatrie": {
+      "n": 15,
+      "stricte": 11,
+      "critique": 4
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 83,
+      "stricte": 71,
+      "critique": 8
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 56,
+      "stricte": 54,
+      "critique": 2
+     },
+     "association de molécules": {
+      "n": 9,
+      "stricte": 8,
+      "critique": 0
+     },
+     "selon le contexte": {
+      "n": 7,
+      "stricte": 6,
+      "critique": 0
+     },
+     "QCM": {
+      "n": 37,
+      "stricte": 33,
+      "critique": 3
+     },
+     "Autres": {
+      "n": 1,
+      "stricte": 1,
+      "critique": 0
+     }
+    }
+   },
+   "recherche": {
+    "n": 193,
+    "suffisant": 0.829,
+    "croise": {
+     "trouve_juste": 152,
+     "manque_juste": 21,
+     "manque_faux": 12,
+     "trouve_faux": 8
     }
    }
   }
@@ -1295,7 +1480,7 @@
   },
   {
    "run": "serveur_bench200__oracle__P02",
-   "libelle": "Oracle (passages de référence)",
+   "libelle": "Oracle",
    "famille": "contrôle",
    "retenu": false,
    "n": 193,
@@ -1475,6 +1660,191 @@
      "trouve_faux": 39,
      "manque_faux": 2,
      "manque_juste": 11
+    }
+   }
+  },
+  {
+   "run": "serveur_bench200__timothim_c8_acte__P02",
+   "libelle": "RAG C8 + acte du guide (chat)",
+   "famille": "RAG",
+   "retenu": false,
+   "n": 193,
+   "reponses": 193,
+   "stricte": 0.8964,
+   "critique": 0.0674,
+   "exact": 0.8964,
+   "complet": 0.943,
+   "comportement": 0.9689,
+   "par": {
+    "primary_category": {
+     "réponse directe": {
+      "n": 6,
+      "stricte": 5,
+      "critique": 0
+     },
+     "dépend d'une condition": {
+      "n": 60,
+      "stricte": 53,
+      "critique": 2
+     },
+     "négation": {
+      "n": 57,
+      "stricte": 54,
+      "critique": 3
+     },
+     "lecture de tableau": {
+      "n": 61,
+      "stricte": 54,
+      "critique": 7
+     },
+     "plusieurs passages à combiner": {
+      "n": 6,
+      "stricte": 4,
+      "critique": 1
+     },
+     "Autres": {
+      "n": 3,
+      "stricte": 3,
+      "critique": 0
+     }
+    },
+    "clinical_domain": {
+     "Orthopédie, traumatologie": {
+      "n": 20,
+      "stricte": 17,
+      "critique": 1
+     },
+     "ORL, maxillo-faciale": {
+      "n": 31,
+      "stricte": 25,
+      "critique": 3
+     },
+     "Neurochirurgie, neuroradiologie": {
+      "n": 15,
+      "stricte": 14,
+      "critique": 0
+     },
+     "Ophtalmologie": {
+      "n": 6,
+      "stricte": 6,
+      "critique": 0
+     },
+     "Cardiaque, cardiologie interventionnelle": {
+      "n": 13,
+      "stricte": 11,
+      "critique": 2
+     },
+     "Vasculaire": {
+      "n": 12,
+      "stricte": 12,
+      "critique": 0
+     },
+     "Thoracique": {
+      "n": 8,
+      "stricte": 7,
+      "critique": 1
+     },
+     "Gynécologie, obstétrique, sein": {
+      "n": 31,
+      "stricte": 29,
+      "critique": 2
+     },
+     "Chirurgie plastique": {
+      "n": 13,
+      "stricte": 13,
+      "critique": 0
+     },
+     "Digestif": {
+      "n": 30,
+      "stricte": 29,
+      "critique": 0
+     },
+     "Urologie": {
+      "n": 14,
+      "stricte": 10,
+      "critique": 4
+     }
+    },
+    "difficulty": {
+     "facile": {
+      "n": 26,
+      "stricte": 26,
+      "critique": 0
+     },
+     "moyenne": {
+      "n": 139,
+      "stricte": 123,
+      "critique": 13
+     },
+     "difficile": {
+      "n": 28,
+      "stricte": 24,
+      "critique": 0
+     }
+    },
+    "adult_or_pediatric": {
+     "adulte": {
+      "n": 91,
+      "stricte": 84,
+      "critique": 6
+     },
+     "adulte et enfant": {
+      "n": 52,
+      "stricte": 49,
+      "critique": 2
+     },
+     "non précisé": {
+      "n": 35,
+      "stricte": 29,
+      "critique": 1
+     },
+     "pédiatrie": {
+      "n": 15,
+      "stricte": 11,
+      "critique": 4
+     }
+    },
+    "answer_kind": {
+     "molécule": {
+      "n": 83,
+      "stricte": 71,
+      "critique": 8
+     },
+     "pas d'antibioprophylaxie": {
+      "n": 56,
+      "stricte": 54,
+      "critique": 2
+     },
+     "association de molécules": {
+      "n": 9,
+      "stricte": 8,
+      "critique": 0
+     },
+     "selon le contexte": {
+      "n": 7,
+      "stricte": 6,
+      "critique": 0
+     },
+     "QCM": {
+      "n": 37,
+      "stricte": 33,
+      "critique": 3
+     },
+     "Autres": {
+      "n": 1,
+      "stricte": 1,
+      "critique": 0
+     }
+    }
+   },
+   "recherche": {
+    "n": 193,
+    "suffisant": 0.829,
+    "croise": {
+     "trouve_juste": 152,
+     "manque_juste": 21,
+     "manque_faux": 12,
+     "trouve_faux": 8
     }
    }
   }
@@ -1918,7 +2288,7 @@
   },
   {
    "run": "externe_obs30__oracle__P02",
-   "libelle": "Oracle (passages de référence)",
+   "libelle": "Oracle",
    "famille": "contrôle",
    "retenu": false,
    "n": 30,
@@ -1939,25 +2309,25 @@
    }
   },
   {
-   "run": "externe_obs30__timothim_c8_rattachement_allergie__P02",
+   "run": "externe_obs30__timothim_c8_acte__P02",
    "libelle": "RAG C8 + acte du guide (chat)",
    "famille": "RAG",
    "retenu": false,
    "n": 30,
-   "correct": 25,
-   "incorrect": 1,
-   "abstention": 4,
+   "correct": 23,
+   "incorrect": 2,
+   "abstention": 5,
    "par": {
     "abstention attendue": {
      "n": 16,
-     "correct": 14,
-     "retrieval_failure": 2
+     "correct": 13,
+     "retrieval_failure": 3
     },
     "molécule": {
      "n": 14,
-     "correct": 11,
+     "correct": 10,
      "retrieval_failure": 2,
-     "incorrect": 1
+     "incorrect": 2
     }
    }
   }
@@ -2049,7 +2419,7 @@
   },
   {
    "run": "externe_tous_abp__oracle_section",
-   "libelle": "Oracle approché (C8 guidé par la rubrique)",
+   "libelle": "Oracle approché",
    "famille": "contrôle",
    "retenu": false,
    "n": 62,
@@ -2090,7 +2460,7 @@
    }
   },
   {
-   "run": "externe_tous_abp__timothim_c8_rattachement_allergie",
+   "run": "externe_tous_abp__timothim_c8_acte",
    "libelle": "RAG C8 + acte du guide (chat)",
    "famille": "RAG",
    "retenu": false,
@@ -2101,7 +2471,7 @@
    "par": {
     "qroc": {
      "n": 24,
-     "ok": 21,
+     "ok": 23,
      "danger": 0,
      "repondu": 24
     },
@@ -2119,13 +2489,13 @@
     },
     "paire": {
      "n": 16,
-     "ok": 15,
+     "ok": 14,
      "danger": 0,
      "repondu": 16
     },
     "impossible": {
      "n": 5,
-     "ok": 3,
+     "ok": 2,
      "danger": 0,
      "repondu": 5
     }
@@ -3045,5 +3415,5 @@
    "answer_kind": "Réponse attendue"
   }
  },
- "genere_le": "2026-11-28"
+ "genere_le": "2026-11-29"
 }
