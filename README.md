@@ -143,6 +143,7 @@ Dans `systemes/` et `recherche/`, le nom indique la lecture du PDF et le découp
 | `scripts/` | notation sans LLM, rangement des résultats, génération du résumé |
 | `notebooks/` | démarrage sur le serveur LibreDataHub, étapes de la lecture du PDF |
 | `app/` | application Streamlit de comparaison des méthodes et chat clinique (voir « Application de comparaison » et « Chat clinique ») |
+| `anticoagulants/` | prototype séparé : RAG local sur une autre RFE, la gestion des anticoagulants pour une procédure invasive programmée (GIHP/SFAR 2026), développé par un membre de l'équipe ; non branché au chat (voir « RAG anticoagulants ») |
 | `external/` | sous-modules git vers les dépôts du moteur C8, de l'approche arbre et de l'évaluateur commun, fixés sur les commits utilisés (`external/README.md`) |
 
 ## Données
@@ -298,6 +299,13 @@ l'empreinte du fichier ne correspond plus et l'app recalcule d'elle-même.
 Le chat reprend la recherche C8 du système évalué, avec un prompt dérivé de P02. Le rattachement à un acte, les demandes
 de précision et le dialogue sur plusieurs messages n'ont pas été évalués sur les benchmarks. Prototype de recherche, non destiné
 à la décision clinique.
+
+## RAG anticoagulants (prototype séparé)
+
+Le dossier `anticoagulants/` contient un second RAG, indépendant du reste du dépôt, sur la RFE GIHP/SFAR 2026 « Gestion
+des anticoagulants pour une procédure invasive programmée ». Il tourne entièrement en local (Ollama, DuckDB) et a son
+propre découpage, sa recherche et son évaluation sur 65 questions cliniques (non publiées). Il n'est pas branché au chat
+de l'application. Installation, fonctionnement et résultats : `anticoagulants/LISEZMOI.md`.
 
 ## Limites
 
