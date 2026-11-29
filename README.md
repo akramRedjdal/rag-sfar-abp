@@ -142,7 +142,7 @@ Dans `systemes/` et `recherche/`, le nom indique la lecture du PDF et le découp
 | `results/` | `RESULTATS.md` (résumé publié) ; chaque expérience y écrit son dossier : configuration utilisée (`config.yaml`), réponses (`reponses.jsonl`), verdicts du juge |
 | `scripts/` | notation sans LLM, rangement des résultats, génération du résumé |
 | `notebooks/` | démarrage sur le serveur LibreDataHub, étapes de la lecture du PDF |
-| `app/` | application Streamlit de comparaison des méthodes et chat clinique (voir « Application de comparaison » et « Chat clinique ») |
+| `app/` | interface de présentation des résultats et chat clinique (voir « Application » et « Chat clinique ») |
 | `anticoagulants/` | prototype séparé : RAG local sur une autre RFE, la gestion des anticoagulants pour une procédure invasive programmée (GIHP/SFAR 2026), développé par un membre de l'équipe ; non branché au chat (voir « RAG anticoagulants ») |
 | `external/` | sous-modules git vers les dépôts du moteur C8, de l'approche arbre et de l'évaluateur commun, fixés sur les commits utilisés (`external/README.md`) |
 
@@ -212,93 +212,35 @@ fichier :
 read -s MISTRAL_API_KEY && export MISTRAL_API_KEY
 ```
 
-## Application de comparaison
+## Application
 
-`app/` contient une application Streamlit qui compare les méthodes : une page par jeu de questions (benchmark de développement,
-30 cas simulés, 62 questions chiffrées), une page pour le choix des composants, avec des tableaux et des graphiques
-par méthode, par type de question et par spécialité.
-
-```bash
-pip install -r app/requirements.txt
-streamlit run app/streamlit_app.py --server.address 127.0.0.1
-```
-
-Elle fonctionne en deux modes :
-
-- public : elle lit `app/donnees_publiques.json`, qui ne contient que des chiffres agrégés (taux et effectifs par
-  méthode et par groupe de questions ; les groupes de moins de 5 questions sont regroupés). C'est la version publiée ;
-- local : si `results/` et `data/` sont présents, dans ce dépôt ou dans le dossier indiqué par `SFAR_RACINE`, les
-  chiffres sont recalculés et une page supplémentaire permet de parcourir chaque question, la réponse de chaque méthode,
-  l'avis du juge et les passages envoyés au LLM. Ce contenu reste sur la machine.
-
-Lorsque le serveur écoute sur localhost, il détecte aussi le dossier voisin `rag-sfar-abp-Datathon`. Dans **Espace local → Parcourir les questions**, sélectionner **30 cas simulés**, puis une ligne pour relire les réponses.
-
-Après de nouvelles expériences, `python3 app/construire_donnees.py` (ou `--racine <dossier>` si les résultats sont
-ailleurs) met à jour le fichier des chiffres agrégés.
-
-Pour la publier sur Streamlit Community Cloud : nouveau déploiement depuis ce dépôt, branche `main`, fichier
-`app/streamlit_app.py`. Les dépendances sont lues dans `app/requirements.txt`.
-
-## Chat clinique
-
-La page « Assistant RFE » de l'application (ou `app/chat.py` en plein écran) répond aux questions d'antibioprophylaxie à partir
-de la RFE. La page est visible dans le menu de toutes les installations. Le dialogue nécessite la RFE (voir « Données ») et les dépendances C8.
-
-À chaque message :
-
-1. le message est trié. Salutation, remerciement, message hors sujet ou inapproprié (intention de nuire) reçoivent une
-   réponse automatique fixe, sans recherche ni antibioprophylaxie. Les cas évidents sont reconnus sans LLM, les autres
-   par le LLM. Un message d'idées suicidaires renvoie vers le 3114 ;
-2. pour une question d'antibioprophylaxie, la demande est rattachée à un acte du guide (`src/sfar_rag/retrieval/actes.py`).
-   Le clinicien nomme l'acte avec ses mots (« rhizarthrose », « PTEI ») là où la RFE le range sous un libellé de
-   tableau. Un catalogue des actes est extrait des tableaux de la RFE ; le LLM décrit l'acte en termes chirurgicaux et
-   choisit la spécialité, puis l'acte, dans ces listes fermées (il ne rédige rien d'autre). S'il hésite entre deux
-   actes, l'assistant demande lequel ;
-3. la recherche C8 porte sur les messages du clinicien puis sur l'acte retenu (les passages trouvés par la question
-   sont toujours gardés) ; si la question parle d'allergie, l'encadré allergie de la spécialité de l'acte est placé en
-   tête du contexte. Le LLM répond en citant les passages. Si la conduite dépend d'un élément non donné (allergie,
-   âge, poids, geste exact, colonisation…), il le demande d'abord ; après deux questions, il répond par cas.
-
-Chaque citation [S1], [S2]… de la réponse est cliquable : elle ouvre le passage, l'extrait de la page du guide où il se
-trouve, avec le passage surligné, et un lien vers le PDF ouvert à cette page, le passage surligné dans le document
-(`src/sfar_rag/guide_pdf.py`). Le PDF reste local (`data/` et `app/static/`, non publiés).
+`app/` contient une interface qui présente les résultats (une page par jeu de questions et une page pour le choix des
+composants, à partir de chiffres agrégés seulement) et un chat clinique.
 
 ```bash
-pip install -e ".[dense]"
-read -s MISTRAL_API_KEY && export MISTRAL_API_KEY      # pour l'API Mistral ; ou saisie dans l'application
+pip install -e ".[dense]" && pip install -r app/requirements.txt
 streamlit run app/streamlit_app.py --server.address localhost
 ```
 
-Le LLM se choisit dans les réglages de l’assistant : API Mistral, Ollama en local, ou tout serveur compatible OpenAI. Le premier
-message calcule les vecteurs des fiches (environ 100 s sur processeur), gardés ensuite dans `data/rfe-3.1/cache/`.
-Un petit modèle local (Mistral 7B sur processeur) est lent (plusieurs minutes par message) et suit mal les consignes :
-l'API Mistral ou un modèle de la taille de Qwen 3.8-27B donnent de meilleurs résultats.
+## Chat clinique
 
-### LLM partagé du groupe (chat en ligne)
+Le chat répond aux questions d'antibioprophylaxie à partir de la RFE (voir « Données »). Le LLM est hébergé en local,
+sur un serveur compatible OpenAI (par exemple Ollama).
 
-Le chat en ligne peut utiliser un LLM hébergé par un membre de l'équipe (serveur compatible OpenAI, par exemple Ollama
-derrière un proxy à clé). Il apparaît alors en premier dans les réglages, choisi par défaut : les utilisateurs n'ont
-rien à saisir et l'adresse et la clé ne sont jamais affichées. À configurer dans les secrets de l'app Streamlit :
+À chaque message :
 
-```toml
-LLM_GROUPE_URL = "https://<machine>.<tailnet>.ts.net/v1"
-LLM_GROUPE_CLE = "<clé du proxy>"
-LLM_GROUPE_MODELE = "<modèle>"              # ou une liste : "gemma4:12b, gemma4:26b" (le premier par défaut)
-LLM_GROUPE_NOM = "LLM du groupe"        # facultatif, libellé dans les réglages
-LLM_GROUPE_REFLEXION = "none"           # facultatif : réflexion cachée coupée par défaut ("" pour la laisser)
-```
+1. le message est trié. Salutation, remerciement, message hors sujet ou inapproprié reçoivent une réponse fixe, sans
+   recherche. Les cas évidents sont reconnus par des règles, les autres par le LLM ;
+2. pour une question d'antibioprophylaxie, la demande est rattachée à un acte du guide (`src/sfar_rag/retrieval/actes.py`).
+   Le clinicien nomme l'acte avec ses mots (« rhizarthrose ») là où la RFE le range sous un libellé de tableau
+   (« chirurgie de la main »). Un catalogue des actes est extrait des tableaux de la RFE ; le LLM choisit la
+   spécialité, puis l'acte, dans ces listes fermées. S'il hésite entre deux actes, l'assistant demande lequel ;
+3. la recherche C8 porte sur la question puis sur l'acte retenu ; si la question parle d'allergie, l'encadré allergie
+   de la spécialité est ajouté. Le LLM répond en citant les passages, qui s'ouvrent sur la page du guide. Si la
+   conduite dépend d'un élément non donné (allergie, âge, poids, geste exact…), il le demande d'abord.
 
-Sans ces secrets, le chat fonctionne comme avant. La recherche C8 reste dans l'app : le serveur ne reçoit que les
-prompts (question, extraits de la RFE, échange) et ne rédige que le texte.
-
-Vecteurs précalculés : `python3 scripts/precalculer_vecteurs.py --depot <org/dataset>` calcule les vecteurs des
-fiches à partir de `data/rfe-3.1` et les dépose dans `cache/` du dataset privé. L'app en ligne les recharge alors au
-démarrage au lieu de les recalculer (~100 s après chaque mise en veille). Si le corpus ou le moteur C8 changent,
-l'empreinte du fichier ne correspond plus et l'app recalcule d'elle-même.
-
-Le chat reprend la recherche C8 du système évalué, avec un prompt dérivé de P02. Le rattachement à un acte, les demandes
-de précision et le dialogue sur plusieurs messages n'ont pas été évalués sur les benchmarks. Prototype de recherche, non destiné
-à la décision clinique.
+Le rattachement à un acte et la recherche ont été évalués sur les benchmarks (runs `*_acte*`), une question à la fois.
+Ne l'ont pas été : le tri des messages, les demandes de précision et le dialogue sur plusieurs messages.
 
 ## RAG anticoagulants (prototype séparé)
 
