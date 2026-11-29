@@ -24,11 +24,14 @@ FOURNISSEURS = {"API Mistral": ("mistral", "mistral-small-latest"), "Ollama (loc
 def llm_groupe() -> dict | None:
     """LLM partagé du groupe, configuré par l'administrateur dans les secrets Streamlit (variables d'environnement) :
     LLM_GROUPE_URL (…/v1), LLM_GROUPE_CLE, LLM_GROUPE_MODELE, LLM_GROUPE_NOM (facultatif). None s'il n'est pas configuré.
-    Les utilisateurs n'ont rien à saisir et la clé n'est jamais affichée."""
-    url, modele = os.environ.get("LLM_GROUPE_URL", "").strip(), os.environ.get("LLM_GROUPE_MODELE", "").strip()
-    if not (url and modele):
+    LLM_GROUPE_MODELE accepte un modèle ou une liste séparée par des virgules (« gemma4:12b, gemma4:26b ») : le
+    premier est choisi par défaut, les autres sont proposés dans un menu. La clé n'est jamais affichée."""
+    url = os.environ.get("LLM_GROUPE_URL", "").strip()
+    modeles = [m.strip() for m in os.environ.get("LLM_GROUPE_MODELE", "").split(",") if m.strip()]
+    if not (url and modeles):
         return None
-    return {"url": url.rstrip("/"), "cle": os.environ.get("LLM_GROUPE_CLE", "").strip() or "none", "modele": modele,
+    return {"url": url.rstrip("/"), "cle": os.environ.get("LLM_GROUPE_CLE", "").strip() or "none",
+            "modele": modeles[0], "modeles": modeles,
             "nom": os.environ.get("LLM_GROUPE_NOM", "").strip() or "LLM du groupe",
             # réflexion cachée coupée par défaut : sinon un modèle « thinking » (gemma4, qwen3…) dépense les tokens
             # du tri (200) ou de la réponse (1200) à réfléchir et renvoie un texte vide. "" = ne rien envoyer.
@@ -343,11 +346,16 @@ def afficher() -> None:
         choix = c1.selectbox("LLM", list(options), key="chat_llm")
         fournisseur, defaut = options[choix]
         groupe = llm_groupe() if fournisseur == "groupe" else None
-        modele = c2.text_input("Modèle", value=defaut, key=f"chat_modele_{fournisseur}", disabled=bool(groupe))
+        if groupe:
+            # modèles listés dans les secrets : menu fermé (un seul modèle : menu grisé)
+            modele = c2.selectbox("Modèle", groupe["modeles"], key="chat_modele_groupe",
+                                  disabled=len(groupe["modeles"]) == 1)
+        else:
+            modele = c2.text_input("Modèle", value=defaut, key=f"chat_modele_{fournisseur}")
         base_url, cle = None, None
         if groupe:
             # adresse et clé lues dans les secrets, jamais affichées ni modifiables
-            modele, base_url, cle = groupe["modele"], groupe["url"], groupe["cle"]
+            base_url, cle = groupe["url"], groupe["cle"]
             st.caption("Serveur partagé du groupe, configuré par l'administrateur : rien à saisir. "
                        "Une seule réponse est rédigée à la fois ; s'il ne répond pas, choisir un autre LLM.")
         elif fournisseur == "mistral":

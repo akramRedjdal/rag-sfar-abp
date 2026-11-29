@@ -283,7 +283,7 @@ rien à saisir et l'adresse et la clé ne sont jamais affichées. À configurer 
 ```toml
 LLM_GROUPE_URL = "https://<machine>.<tailnet>.ts.net/v1"
 LLM_GROUPE_CLE = "<clé du proxy>"
-LLM_GROUPE_MODELE = "<nom exact du modèle sur le serveur>"
+LLM_GROUPE_MODELE = "<modèle>"              # ou une liste : "gemma4:12b, gemma4:26b" (le premier par défaut)
 LLM_GROUPE_NOM = "LLM du groupe"        # facultatif, libellé dans les réglages
 LLM_GROUPE_REFLEXION = "none"           # facultatif : réflexion cachée coupée par défaut ("" pour la laisser)
 ```
