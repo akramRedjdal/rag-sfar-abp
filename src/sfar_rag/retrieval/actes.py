@@ -317,15 +317,12 @@ class RechercheAvecActe:
                                         "specialites": [s for s, _ in r.specialites],
                                         "actes": [texte_entree(a) for a in r.actes]}, ensure_ascii=False) + "\n")
         r = self._cache[query]
-        vus, out = set(), []
-        for q in [query] + [texte_entree(a) for a in r.actes]:
-            for d in self.inner.search(q, k=k, **kw):
-                cid = getattr(d, "chunk_id", id(d))
-                if cid not in vus:
-                    vus.add(cid)
-                    out.append(d)
+        docs_question = self.inner.search(query, k=k, **kw)
+        docs_actes = []
+        for a in r.actes:
+            docs_actes += self.inner.search(texte_entree(a), k=k, **kw)
         tous = getattr(self.exp, "docs", None) or []
-        return inserer_apres_premier(out, encadres_allergie(tous, r.actes, query))
+        return assembler_contexte(docs_question, docs_actes, encadres_allergie(tous, r.actes, query))
 
 # ----------------------------------------------------------------------------- encadré allergie de la spécialité
 
@@ -354,3 +351,18 @@ def inserer_apres_premier(docs: list, ajouts: list) -> list:
     reste = [d for d in docs if getattr(d, "chunk_id", id(d)) not in ids]
     return reste[:1] + list(ajouts) + reste[1:]
 
+
+def assembler_contexte(docs_question: list, docs_actes: list, encadres: list, n_actes: int = 2) -> list:
+    """Ordre des passages envoyés au LLM, sans doublon :
+    1er passage de la question, puis les `n_actes` premiers passages de l'acte retenu, puis l'encadré allergie de sa
+    spécialité, puis le reste des passages de la question, puis le reste des passages de l'acte.
+    Les passages de l'acte et l'encadré passent ainsi avant la limite de caractères du contexte : ajoutés à la fin,
+    ils pouvaient être coupés (vu sur une exérèse de métastase frontale : la craniotomie arrivait au-delà)."""
+    ordre = docs_question[:1] + docs_actes[:n_actes] + list(encadres) + docs_question[1:] + docs_actes[n_actes:]
+    vus, out = set(), []
+    for d in ordre:
+        cid = getattr(d, "chunk_id", id(d))
+        if cid not in vus:
+            vus.add(cid)
+            out.append(d)
+    return out

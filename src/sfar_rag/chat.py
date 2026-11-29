@@ -279,7 +279,7 @@ def repondre(c8, client, modele: str, messages: list[dict], temperature: float =
         return Tour(type="conversation", texte=a["reponse"], requete="")
     requete = _repli(messages)   # les messages du clinicien, bout à bout
     deja = sum(1 for m in messages if m["role"] == "assistant" and m.get("type") == "question")
-    requetes, actes, statut = [requete], [], ""
+    actes, statut = [], ""
     if catalogue is not None:
         from sfar_rag.retrieval.actes import rattacher, texte_entree
         r = rattacher(catalogue, requete, client=client, modele=modele, echange=_historique(messages))
@@ -291,11 +291,10 @@ def repondre(c8, client, modele: str, messages: list[dict], temperature: float =
             return Tour(type="question", texte=texte, requete=requete,
                         actes=[texte_entree(x) for x in r.actes], rattachement=statut)
         actes = [texte_entree(x) for x in r.actes]
-        requetes += actes
-    docs = chercher(c8, requetes)
-    if catalogue is not None and actes:
-        from sfar_rag.retrieval.actes import encadres_allergie, inserer_apres_premier
-        docs = inserer_apres_premier(docs, encadres_allergie(getattr(c8, "docs", []), r.actes, requete))
+    docs = chercher(c8, [requete])
+    if actes:   # passages de l'acte et encadré allergie placés avant la limite du contexte (retrieval/actes.py)
+        from sfar_rag.retrieval.actes import assembler_contexte, encadres_allergie
+        docs = assembler_contexte(docs, chercher(c8, actes), encadres_allergie(getattr(c8, "docs", []), r.actes, requete))
     contexte = format_context(docs)
     n = contexte.count("\n[S") + (1 if contexte.startswith("[S") else 0)
     passages = [(f"S{i}", d.doc_title.split(" — ", 1)[-1], d.filename.split("#")[-1], d.text)

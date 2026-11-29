@@ -1,0 +1,6 @@
+# 62 questions chiffrées, méthode du chat : rattachement à un acte du guide (retrieval/actes.py).
+# Score exact : scripts/eval_champs.py
+nom: externe_tous_abp__timothim_c8_acte
+corpus: pymupdf_structure
+recherche: {methode: timothim_c8, k: 8, rattachement: true}
+generation: {fournisseur: ldh, modele: "load-balanced/qwen3.8-27b", temperature: 0.5, paralleles: 3, max_tokens: 4000}

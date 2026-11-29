@@ -1,0 +1,6 @@
+# 30 cas simulés, méthode du chat : rattachement à un acte du guide, passages de l'acte et encadré allergie placés
+# avant la limite du contexte (retrieval/actes.py). Lancer avec SFAR_BENCH=data/benchmark/externe/observations_abp.jsonl
+nom: externe_obs30__timothim_c8_acte__P02
+corpus: pymupdf_structure
+recherche: {methode: timothim_c8, k: 8, rattachement: true}
+generation: {fournisseur: ldh, modele: "load-balanced/qwen3.8-27b", prompt: P02, temperature: 0.5, paralleles: 3, max_tokens: 4000}
