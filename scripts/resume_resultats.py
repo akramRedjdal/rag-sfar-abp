@@ -32,6 +32,9 @@ def champs(run):
     d = json.loads(f.read_text(encoding="utf-8")); return {"ok": sum(r["ok"] for r in d.values()), "n": len(d), "danger": sum(r["danger"] for r in d.values())}
 LIBELLES = [  # (motif dans le nom du run, configuration lisible) : le premier trouvé gagne
     ("obs30_immediat", "Essai interrompu (vide)"),
+    ("obs30__timothim_c8_acte", "30 cas · RAG C8 + acte du guide (chat)"),
+    ("tous_abp__timothim_c8_acte", "62 questions · RAG C8 + acte du guide (chat)"),
+    ("timothim_c8_acte", "RAG C8 + acte du guide (chat)"),
     ("obs30__aucune", "30 cas · LLM seul (sans RAG)"),
     ("obs30__oracle", "30 cas · Oracle (passages de référence)"),
     ("obs30__timothim_c8", "30 cas · RAG C8 (retenu)"),
@@ -59,7 +62,7 @@ for dossier, titre in CAMPAGNES:
     base = RES / dossier
     if not base.exists(): continue
     L += [f"## {titre}", "", f"Dossier : `results/{dossier}/`", "", "| Configuration | Run | Réponses | Jugés | Réussite stricte | Erreurs critiques | Sans LLM |", "|---|---|---|---|---|---|---|"]
-    for run in sorted(p for p in base.iterdir() if p.is_dir() and "_reecriture" not in p.name):
+    for run in sorted(p for p in base.iterdir() if p.is_dir() and not any(m in p.name for m in ("_reecriture", "_rattachement"))):
         nrep = sum(1 for _ in open(run / "reponses.jsonl", encoding="utf-8")) if (run / "reponses.jsonl").exists() else 0
         j, sans = juge(run), "—"
         c = conduite(run) if "obs30" in run.name else None

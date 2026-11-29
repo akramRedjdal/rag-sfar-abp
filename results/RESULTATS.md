@@ -13,6 +13,7 @@ Dossier : `results/03_benchmark_valide_qwen/`
 | Oracle (passages de référence) | `serveur_bench200__oracle__P02` | 193 | 193/193 | 79 % | 18 % | — |
 | C10 + CRAG (contexte coupé à 12 000 car.) | `serveur_bench200__timothim_c10_crag__P02` | 193 | 193/193 | 89 % | 7 % | — |
 | RAG C8 + lexique cliniciens (retenu) | `serveur_bench200__timothim_c8__P02` | 193 | 193/193 | 89 % | 7 % | — |
+| RAG C8 + acte du guide (chat) | `serveur_bench200__timothim_c8_acte__P02` | 193 | 193/193 | 90 % | 7 % | — |
 
 ## Validation externe · 30 cas simulés et 62 questions à champs · Qwen 3.8-27b
 
@@ -26,9 +27,11 @@ Dossier : `results/04_validation_externe/`
 | MD-RAG (run externe) | `externe_obs30__mdrag` | 30 | — | — | — | 18 correctes · 12 fausses · 0 abstentions |
 | 30 cas · Oracle (passages de référence) | `externe_obs30__oracle__P02` | 30 | 0/30 | — | — | 27 correctes · 2 fausses · 1 abstentions |
 | 30 cas · RAG C8 (retenu) | `externe_obs30__timothim_c8__P02` | 30 | 30/30 | 37 % | 37 % | 20 correctes · 1 fausses · 9 abstentions |
+| 30 cas · RAG C8 + acte du guide (chat) | `externe_obs30__timothim_c8_acte__P02` | 30 | — | — | — | 23 correctes · 2 fausses · 5 abstentions |
 | 62 questions · LLM seul (sans RAG) | `externe_tous_abp__aucune` | 62 | — | — | — | 28/62 justes · 0 dangereuses |
 | 62 questions · Oracle approché (C8 guidé par la rubrique) | `externe_tous_abp__oracle_section` | 62 | — | — | — | 51/62 justes · 0 dangereuses |
 | RAG C8 · 62 questions à champs | `externe_tous_abp__timothim_c8` | 63 | — | — | — | 50/62 justes · 0 dangereuses |
+| 62 questions · RAG C8 + acte du guide (chat) | `externe_tous_abp__timothim_c8_acte` | 62 | — | — | — | 53/62 justes · 0 dangereuses |
 
 ## Benchmark historique (171 questions) · Qwen 3.8-27b
 
