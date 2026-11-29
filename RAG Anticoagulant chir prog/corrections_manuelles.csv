@@ -1,0 +1,88 @@
+﻿categorie;source;cible;type;action;specialite;rubrique;risque;procedures;synonymes;pages;statut;justification
+# Corrections manuelles du RAG anticoagulants (RFE GIHP/SFAR 2026). Séparateur : point-virgule. A relire et compléter par le clinicien.
+# Une ligne = une correction. La colonne categorie dit de quel type il s'agit, les colonnes inutiles pour une catégorie restent vides.
+# La justification sert au relecteur : elle n'est PAS envoyée au LLM (sauf pour les fiches : elle y est ajoutée comme note clinique).
+# 
+# categorie = dependance (étape 1) : lien entre deux extraits. source = extrait qui dépend, cible = extrait lié (R..., DEF-..., ou Q10, Q11...).
+#   type : condition (la source n'a pas de sens sans la cible) | exclusion (la cible restreint le champ de la source)
+#          definition (la cible définit un terme de la source) | renvoi (vers une question entière) | voir_aussi (situation voisine)
+#   action : vide = ajouter le lien, supprimer = retirer un lien détecté automatiquement (voir sortie/dependances_auto.csv)
+# 
+# categorie = fiche (étape 1) : ligne d'un tableau d'annexe restructurée à la main (le .txt a perdu les colonnes des tableaux).
+#   source = identifiant de la fiche (l'extrait s'appellera FICHE-<source>), risque : faible | élevé | très élevé
+#   synonymes : termes courants ajoutés au texte vectorisé (pas au texte montré au LLM). Vérifiées sur le PDF du 20 avril 2026.
+# 
+# categorie = inclusion (étape 3) : si la question contient le motif, les extraits cibles sont TOUJOURS ajoutés au contexte.
+#   source = expression régulière en minuscules SANS accents (la question est normalisée de la même façon)
+#   pour exiger deux conditions : (?=[\s\S]*A)(?=[\s\S]*B), cible = identifiants séparés par des virgules (fiches : FICHE-<id>)
+fiche;ALR-SUPERFICIELS;;;;Anesthésie loco-régionale;Blocs périphériques superficiels;faible;Blocs périphériques superficiels : bloc axillaire, bloc fémoral, bloc sciatique poplité, bloc des érecteurs du rachis;ALR superficielle, bloc périphérique superficiel, bloc fémoral, bloc axillaire, bloc poplité, bloc du plan des érecteurs, bloc ESP;80;validee;
+fiche;ALR-PROFONDS;;;;Anesthésie loco-régionale;Blocs périphériques profonds;élevé;Blocs périphériques profonds : bloc paravertébral, bloc infraclaviculaire, bloc du plexus lombaire par voie postérieure;ALR profonde, bloc profond, bloc paravertébral, bloc du plexus lombaire, bloc infraclaviculaire;80;validee;Pas de données robustes pour les classer en très élevé : gestion pré-procédurale identique aux autres procédures à risque élevé (AVK : objectif d'INR ≤ 1,5, AOD : dernière prise à J-3 en l'absence d'insuffisance rénale).
+fiche;ALR-NEURAXIAL;;;;Anesthésie loco-régionale;Procédures neuraxiales;très élevé;Péridurale, rachianesthésie, péri-rachi combinée;rachianesthésie, péridurale, anesthésie péridurale, anesthésie neuraxiale, risque très élevé comme la neurochirurgie, péri-rachianesthésie combinée, anesthésie périmédullaire, APM, procédure neuraxiale;80;validee;"Procédures nécessitant une hémostase optimale, au même titre que la neurochirurgie intracrânienne : pour les AVK, seuil de sécurité INR ≤ 1,2 (R3.2) ; pour les AOD, dernière prise à J-5 (R3.4) ; en cas d'insuffisance rénale, voir la question 10. La reprise d'une anticoagulation curative n'est pas indiquée avec un cathéter de péridurale en place, elle se fait au moins 24 h après son retrait."
+fiche;ORTHO-HANCHE-GENOU;;;;Chirurgie orthopédique;Chirurgie de la hanche et du genou;élevé;Toutes les chirurgies de hanche et de genou;prothèse totale de hanche, prothèse totale de genou, PTH, PTG, arthroplastie de hanche, arthroplastie de genou, chirurgie prothétique de hanche ou de genou;112-113;validee;
+fiche;ORTHO-HANCHE-INFILTRATION;;;;Chirurgie orthopédique;Chirurgie de la hanche et du genou;faible;Ponction ou infiltration de hanche (avis d'experts);infiltration de hanche, ponction de hanche, ponction articulaire;112-113;validee;
+fiche;VISCERALE-COLORECTAL;;;;Chirurgie viscérale (SFCD);Chirurgie colorectale;élevé;Chirurgie colorectale bénigne et maligne;colectomie, hémicolectomie, colectomie gauche, sigmoïdectomie, résection colorectale, résection du rectum;102-103;validee;
+fiche;VISCERALE-OESOGASTRIQUE;;;;Chirurgie viscérale (SFCD);Chirurgie œsogastrique;élevé;Chirurgie œsogastrique bénigne et maligne;gastrectomie, œsophagectomie, chirurgie de l'estomac;102-103;validee;
+fiche;VISCERALE-HBP;;;;Chirurgie viscérale (ACHBPT);Chirurgie hépato-bilio-pancréatique et transplantation;élevé;Hépatectomie, pancréatectomie, cholécystectomie, transplantation hépatique ou pancréatique;cholécystectomie par cœlioscopie, cholécystectomie, chirurgie biliaire, duodénopancréatectomie, hépatectomie;102-103;validee;
+fiche;VISCERALE-BARIATRIQUE;;;;Chirurgie viscérale (SOFFCO-MM);Chirurgie de l'obésité;élevé;Gastroplastie avec un anneau gastrique ajustable, sleeve gastrectomie, bypass en Y, bypass en oméga, dérivation biliopancréatique avec switch duodénal, Nissen-Sleeve, SADI-S, bipartition du transit avec sleeve, endo-sleeve, toute intervention de révision de chirurgie bariatrique;chirurgie bariatrique, sleeve, bypass gastrique, anneau gastrique;102-103;validee;
+fiche;VISCERALE-PARIETALE;;;;Chirurgie viscérale (SFCP-CH);Chirurgie pariétale;élevé;Cure de hernie (inguinale, fémorale, ombilicale, de la ligne blanche), éventration, éviscération;hernie inguinale, cure de hernie par cœlioscopie, éventration ombilicale, cure d'éventration avec prothèse, chirurgie de la paroi;102-103;validee;Reprise de l'anticoagulation curative à différer : après la 48e heure chez les patients à risque thromboembolique élevé (notamment valves mécaniques), à la 72e heure chez les patients à plus faible risque thromboembolique.
+dependance;R10.6;R10.5.4;condition;supprimer;;;;;;;;faux positif : « Dans les situations où » renvoie aux indications de relais post-procédural, pas à R10.5.4
+dependance;R10.6;R4.2;voir_aussi;;;;;;;;;indication d'un relais héparinique post-procédural (AVK non repris à 24 h)
+dependance;R10.6;R6.4;voir_aussi;;;;;;;;;indication d'un relais héparinique post-procédural (valve mécanique)
+dependance;R10.6;R7.6;voir_aussi;;;;;;;;;indication d'un relais héparinique post-procédural (MTEV)
+dependance;R10.7;R4.7;voir_aussi;;;;;;;;;thromboprophylaxie dans l'attente de l'anticoagulation curative, population générale
+dependance;R7.4;R7.3;exclusion;;;;;;;;;R7.4 à R7.10 ne concernent pas les cas complexes de MTEV
+dependance;R7.5;R7.3;exclusion;;;;;;;;;R7.4 à R7.10 ne concernent pas les cas complexes de MTEV
+dependance;R7.6;R7.3;exclusion;;;;;;;;;R7.4 à R7.10 ne concernent pas les cas complexes de MTEV
+dependance;R7.7;R7.3;exclusion;;;;;;;;;R7.4 à R7.10 ne concernent pas les cas complexes de MTEV
+dependance;R7.8;R7.3;exclusion;;;;;;;;;R7.4 à R7.10 ne concernent pas les cas complexes de MTEV
+dependance;R7.9;R7.3;exclusion;;;;;;;;;R7.4 à R7.10 ne concernent pas les cas complexes de MTEV
+dependance;R7.10;R7.3;exclusion;;;;;;;;;R7.4 à R7.10 ne concernent pas les cas complexes de MTEV
+dependance;R7.4;R7.1;definition;;;;;;;;;classification du risque de récidive (moins de 3 mois)
+dependance;R7.5;R7.1;definition;;;;;;;;;« risque de récidive modéré » est défini en R7.1
+dependance;R7.8;R7.1;definition;;;;;;;;;« moins d'un mois » = risque très élevé selon R7.1
+dependance;R7.3;R7.1;definition;;;;;;;;;les « cas complexes » sont listés en R7.1
+dependance;R4.4;R4.2;voir_aussi;;;;;;;;;chevauchement héparines / AVK après un relais post-procédural
+dependance;R1;DEF-1;definition;;;;;;;;;risque hémorragique de la procédure
+dependance;R2.1;DEF-1;definition;;;;;;;;;procédure à faible risque hémorragique
+dependance;R2.2;DEF-1;definition;;;;;;;;;procédure à faible risque hémorragique
+dependance;R3.1;DEF-1;definition;;;;;;;;;procédure à risque hémorragique élevé
+dependance;R3.3;DEF-1;definition;;;;;;;;;procédure à risque hémorragique élevé
+dependance;R3.4;DEF-1;definition;;;;;;;;;procédures neuraxiales
+dependance;R2.2;R10.2;voir_aussi;;;;;;;;;même geste en cas d'insuffisance rénale chronique
+dependance;R10.2;R2.2;voir_aussi;;;;;;;;;population générale
+dependance;R3.3;R10.3.1;voir_aussi;;;;;;;;;délais d'arrêt des AOD si DFGe 30-49
+dependance;R3.4;R10.3.2;voir_aussi;;;;;;;;;délais d'arrêt des AOD si DFGe < 30
+dependance;R3.1;R10.4;voir_aussi;;;;;;;;;AVK et insuffisance rénale chronique
+dependance;R4.1;R5.4;voir_aussi;;;;;;;;;reprise des AVK chez le patient en FA
+dependance;R5.4;R4.1;voir_aussi;;;;;;;;;règle générale de reprise des AVK
+dependance;R4.5;R5.6;voir_aussi;;;;;;;;;reprise des AOD chez le patient en FA
+dependance;R4.5;R7.10;voir_aussi;;;;;;;;;reprise des AOD chez le patient avec MTEV
+dependance;R9.2;R5.1;voir_aussi;;;;;;;;;FA avec antécédent d'AVC : différer la procédure
+dependance;R5.1;R9.2;voir_aussi;;;;;;;;;reprise de l'anticoagulation après un AVC
+dependance;R7.11;R7.2;voir_aussi;;;;;;;;;délai de report après EP / TVP proximale
+dependance;R7.13;R7.2;voir_aussi;;;;;;;;;délai de report après EP / TVP proximale
+dependance;R5.3;Q11;renvoi;;;;;;;;;relais héparinique : adaptation aux poids extrêmes
+dependance;R6.1;Q11;renvoi;;;;;;;;;relais héparinique : adaptation aux poids extrêmes
+dependance;R6.4;Q11;renvoi;;;;;;;;;relais héparinique : adaptation aux poids extrêmes
+dependance;R7.4;Q11;renvoi;;;;;;;;;relais héparinique : adaptation aux poids extrêmes
+dependance;R7.6;Q11;renvoi;;;;;;;;;relais héparinique : adaptation aux poids extrêmes
+dependance;R8.2;Q11;renvoi;;;;;;;;;relais héparinique : adaptation aux poids extrêmes
+dependance;R4.2;Q11;renvoi;;;;;;;;;relais héparinique : adaptation aux poids extrêmes
+dependance;R4.6;Q11;renvoi;;;;;;;;;relais héparinique : adaptation aux poids extrêmes
+dependance;R3.1;R3.2;condition;;;;;;;;;arrêt des AVK : seuil de sécurité de l INR et vitamine K (correction 1)
+inclusion;rachianesth|peridural|peri-rachi|neuraxia|perimedullaire|\bapm\b|ponction lombaire;FICHE-ALR-NEURAXIAL,R3.2,R3.4,DEF-1;;;;;;;;;;procédure neuraxiale : risque très élevé, seuil d'INR 1,2, dernière prise d'AOD à J-5
+inclusion;\bblocs?\b|\balr\b|plexus|loco-?regional|paravertebral|erecteurs;FICHE-ALR-SUPERFICIELS,FICHE-ALR-PROFONDS;;;;;;;;;;classement des gestes d'ALR selon leur risque hémorragique
+inclusion;hanche|genou|prothese totale|\bpth\b|\bptg\b|arthroplastie;FICHE-ORTHO-HANCHE-GENOU,FICHE-ORTHO-HANCHE-INFILTRATION;;;;;;;;;;classement de la chirurgie de hanche et de genou
+inclusion;colectomie|sigmoid|colorectal|rectum;FICHE-VISCERALE-COLORECTAL;;;;;;;;;;classement de la chirurgie colorectale
+inclusion;cholecyst|hepatectomie|pancreatectomie|transplantation hepatique;FICHE-VISCERALE-HBP;;;;;;;;;;classement de la chirurgie hépato-bilio-pancréatique
+inclusion;hernie|eventration|evisceration|parietal;FICHE-VISCERALE-PARIETALE;;;;;;;;;;classement de la chirurgie pariétale
+inclusion;gastrectomie|oesophag;FICHE-VISCERALE-OESOGASTRIQUE;;;;;;;;;;classement de la chirurgie œsogastrique
+inclusion;sleeve|bypass|bariatr|anneau gastrique;FICHE-VISCERALE-BARIATRIQUE;;;;;;;;;;classement de la chirurgie de l'obésité
+inclusion;warfarine|fluindione|acenocoumarol|\bavk\b|previscan|coumadine|sintrom;R3.1,R3.2;;;;;;;;;;arrêt des AVK et seuil de sécurité de l'INR (1,5, ou 1,2 pour les procédures neuraxiales)
+inclusion;apixaban|rivaroxaban|edoxaban|dabigatran|\baod\b|eliquis|xarelto|lixiana|pradaxa;R3.3,R4.5;;;;;;;;;;arrêt des AOD (J-3) et reprise à 48-72 h
+inclusion;valve (cardiaque )?mecanique|valvulaire (mitral|aortique)? ?mecanique|prothese valvulaire mecanique;R6.1,R6.2,R6.3,R6.4,R4.1,R4.3;;;;;;;;;;valve mécanique : relais pré- et post-procédural
+inclusion;(?=[\s\S]*(fibrillation atriale|\bfa\b|\bacfa\b|flutter))(?=[\s\S]*(warfarine|fluindione|acenocoumarol|\bavk\b|previscan|coumadine|sintrom));R5.1,R5.2,R5.3,R5.4,R4.1;;;;;;;;;;FA sous AVK : relais selon l'antécédent embolique, reprise dans les 24 h
+inclusion;(?=[\s\S]*(fibrillation atriale|\bfa\b|\bacfa\b|flutter))(?=[\s\S]*(apixaban|rivaroxaban|edoxaban|dabigatran|\baod\b|eliquis|xarelto|lixiana|pradaxa));R5.1,R5.5,R5.6;;;;;;;;;;FA sous AOD : pas de relais, reprise à 48-72 h
+inclusion;(?=[\s\S]*(embolie pulmonaire|thrombose veineuse|\btvp\b|\bmtev\b|\bep\b))(?=[\s\S]*(warfarine|fluindione|acenocoumarol|\bavk\b|previscan|coumadine|sintrom));R7.1,R7.3,R7.4,R7.5,R7.6,R7.7,R4.1;;;;;;;;;;MTEV sous AVK : classement du risque de récidive, relais
+inclusion;(?=[\s\S]*(embolie pulmonaire|thrombose veineuse|\btvp\b|\bmtev\b|\bep\b))(?=[\s\S]*(apixaban|rivaroxaban|edoxaban|dabigatran|\baod\b|eliquis|xarelto|lixiana|pradaxa));R7.1,R7.3,R7.8,R7.9,R7.10;;;;;;;;;;MTEV sous AOD : classement du risque de récidive, pas de relais
+inclusion;insuffisance renale|dfge?\b[^.\d]{0,25}\b([1-4]\d|\d)\s*ml;R10.3.1,R10.3.2,R10.4;;;;;;;;;;insuffisance rénale : délais d'arrêt des AOD, AVK inchangés
