@@ -273,6 +273,28 @@ message calcule les vecteurs des fiches (environ 100 s sur processeur), gardés 
 Un petit modèle local (Mistral 7B sur processeur) est lent (plusieurs minutes par message) et suit mal les consignes :
 l'API Mistral ou un modèle de la taille de Qwen 3.8-27B donnent de meilleurs résultats.
 
+### LLM partagé du groupe (chat en ligne)
+
+Le chat en ligne peut utiliser un LLM hébergé par un membre de l'équipe (serveur compatible OpenAI, par exemple Ollama
+derrière un proxy à clé). Il apparaît alors en premier dans les réglages, choisi par défaut : les utilisateurs n'ont
+rien à saisir et l'adresse et la clé ne sont jamais affichées. À configurer dans les secrets de l'app Streamlit :
+
+```toml
+LLM_GROUPE_URL = "https://<machine>.<tailnet>.ts.net/v1"
+LLM_GROUPE_CLE = "<clé du proxy>"
+LLM_GROUPE_MODELE = "<nom exact du modèle sur le serveur>"
+LLM_GROUPE_NOM = "LLM du groupe"        # facultatif, libellé dans les réglages
+LLM_GROUPE_REFLEXION = "none"           # facultatif : réflexion cachée coupée par défaut ("" pour la laisser)
+```
+
+Sans ces secrets, le chat fonctionne comme avant. La recherche C8 reste dans l'app : le serveur ne reçoit que les
+prompts (question, extraits de la RFE, échange) et ne rédige que le texte.
+
+Vecteurs précalculés : `python3 scripts/precalculer_vecteurs.py --depot <org/dataset>` calcule les vecteurs des
+fiches à partir de `data/rfe-3.1` et les dépose dans `cache/` du dataset privé. L'app en ligne les recharge alors au
+démarrage au lieu de les recalculer (~100 s après chaque mise en veille). Si le corpus ou le moteur C8 changent,
+l'empreinte du fichier ne correspond plus et l'app recalcule d'elle-même.
+
 Le chat reprend la recherche C8 du système évalué, avec un prompt dérivé de P02. Le rattachement à un acte, les demandes
 de précision et le dialogue sur plusieurs messages n'ont pas été évalués sur les benchmarks. Prototype de recherche, non destiné
 à la décision clinique.

@@ -19,6 +19,41 @@ if str(RACINE / "src") not in sys.path:
 
 FOURNISSEURS = {"API Mistral": ("mistral", "mistral-small-latest"), "Ollama (local)": ("ollama", "mistral:latest"),
                 "Autre serveur compatible OpenAI": ("autre", "")}
+
+
+def llm_groupe() -> dict | None:
+    """LLM partagé du groupe, configuré par l'administrateur dans les secrets Streamlit (variables d'environnement) :
+    LLM_GROUPE_URL (…/v1), LLM_GROUPE_CLE, LLM_GROUPE_MODELE, LLM_GROUPE_NOM (facultatif). None s'il n'est pas configuré.
+    Les utilisateurs n'ont rien à saisir et la clé n'est jamais affichée."""
+    url, modele = os.environ.get("LLM_GROUPE_URL", "").strip(), os.environ.get("LLM_GROUPE_MODELE", "").strip()
+    if not (url and modele):
+        return None
+    return {"url": url.rstrip("/"), "cle": os.environ.get("LLM_GROUPE_CLE", "").strip() or "none", "modele": modele,
+            "nom": os.environ.get("LLM_GROUPE_NOM", "").strip() or "LLM du groupe",
+            # réflexion cachée coupée par défaut : sinon un modèle « thinking » (gemma4, qwen3…) dépense les tokens
+            # du tri (200) ou de la réponse (1200) à réfléchir et renvoie un texte vide. "" = ne rien envoyer.
+            "reflexion": os.environ.get("LLM_GROUPE_REFLEXION", "none").strip()}
+
+
+def client_groupe(groupe: dict):
+    """Client du LLM du groupe : chaque appel envoie reasoning_effort (« none » par défaut, compris par Ollama)."""
+    from sfar_rag import chat as C
+    client = C.client_llm("autre", groupe["url"], groupe["cle"])
+    if groupe.get("reflexion"):
+        creer = client.chat.completions.create
+
+        def creer_sans_reflexion(*args, **kwargs):
+            kwargs.setdefault("reasoning_effort", groupe["reflexion"])
+            return creer(*args, **kwargs)
+
+        client.chat.completions.create = creer_sans_reflexion
+    return client
+
+
+def fournisseurs() -> dict:
+    """Fournisseurs proposés : le LLM du groupe en premier (choix par défaut) s'il est configuré."""
+    groupe = llm_groupe()
+    return ({groupe["nom"]: ("groupe", groupe["modele"]), **FOURNISSEURS} if groupe else dict(FOURNISSEURS))
 EXEMPLES = [
     ("Chirurgie de la main", "Quelle antibioprophylaxie pour une rhizarthrose ?"),
     ("Poids et posologie", "Prothèse totale de hanche chez un patient de 120 kg, quelle dose ?"),
@@ -74,18 +109,40 @@ def _corpus() -> Path:
                 token=os.environ["SFAR_DATASET_TOKEN"],
                 # le PDF est facultatif : s'il est dans le dataset, les citations montrent la page du guide
                 allow_patterns=["manifest.json", "pages_md/page_*.md", "guide_integral.pdf",
-                                "source_integrale/guide_integral.pdf"],
+                                "source_integrale/guide_integral.pdf",
+                                # vecteurs des fiches précalculés (scripts/precalculer_vecteurs.py) : évite ~100 s
+                                # d'indexation à chaque redémarrage de l'app
+                                "cache/c8_vecteurs_*.npy"],
             ))
         except Exception as exc:
             raise RuntimeError("Accès au corpus impossible. Vérifiez le dataset privé et son jeton de lecture dans Streamlit.") from exc
         if not (data / "manifest.json").is_file() or not (data / "pages_md" / "page_001.md").is_file():
             raise RuntimeError("Le dataset doit contenir manifest.json et le dossier pages_md à sa racine.")
+        installer_vecteurs(data)
         from sfar_rag import guide_pdf
         for pdf in (data / "guide_integral.pdf", data / "source_integrale" / "guide_integral.pdf"):
             if pdf.is_file():
                 guide_pdf.utiliser(pdf)
                 break
     return data
+
+
+def installer_vecteurs(data: Path, cache: Path | None = None) -> int:
+    """Copie les vecteurs précalculés du dataset (data/cache/c8_vecteurs_*.npy) dans le cache de la recherche C8.
+    Le nom du fichier contient l'empreinte des fiches et du modèle : si le corpus ou le modèle ont changé, il ne
+    correspond plus et C8 recalcule lui-même les vecteurs. Renvoie le nombre de fichiers copiés."""
+    import shutil
+    if cache is None:
+        from sfar_rag import chat as C
+        cache = C.CACHE
+    n = 0
+    for f in sorted((data / "cache").glob("c8_vecteurs_*.npy")):
+        cible = cache / f.name
+        if not cible.exists() or cible.stat().st_size != f.stat().st_size:
+            cache.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, cible)
+            n += 1
+    return n
 
 
 def _charger_recherche(progression):
@@ -234,6 +291,26 @@ def _message(m: dict, index: int) -> None:
                 st.markdown(m["content"])
 
 
+def message_erreur(e: Exception, fournisseur: str) -> str:
+    """Message affiché quand le LLM échoue. Pour le LLM du groupe, pas de détail technique (l'adresse du serveur reste
+    privée) mais la cause probable."""
+    if fournisseur != "groupe":
+        return f"Assistant indisponible : {e}"
+    nom = type(e).__name__
+    statut = getattr(e, "status_code", None)
+    if nom in ("APIConnectionError", "APITimeoutError", "ConnectError", "ConnectTimeout"):
+        cause = "le serveur du groupe ne répond pas (machine éteinte ou hors ligne)"
+    elif statut in (401, 403):
+        cause = "la clé du serveur du groupe est refusée (configuration à vérifier par l'administrateur)"
+    elif statut in (429, 503):
+        cause = "le serveur du groupe est occupé, réessayer dans un instant"
+    elif statut == 404:
+        cause = "le modèle configuré est introuvable sur le serveur du groupe"
+    else:
+        cause = f"erreur {statut or nom}"
+    return f"Assistant indisponible : {cause}. Un autre LLM peut être choisi dans « Réglages du LLM »."
+
+
 def afficher() -> None:
     interface.entete("RFE SFAR · Antibioprophylaxie V3.1", "Assistant RFE (chatbot)",
                      "Décrivez l’intervention et le contexte du patient pour interroger le guide d’antibioprophylaxie.")
@@ -262,11 +339,18 @@ def afficher() -> None:
 
     with reglages.popover("Réglages du LLM", icon=":material/tune:"):
         c1, c2 = st.columns(2)
-        choix = c1.selectbox("LLM", list(FOURNISSEURS), key="chat_llm")
-        fournisseur, defaut = FOURNISSEURS[choix]
-        modele = c2.text_input("Modèle", value=defaut, key=f"chat_modele_{fournisseur}")
+        options = fournisseurs()
+        choix = c1.selectbox("LLM", list(options), key="chat_llm")
+        fournisseur, defaut = options[choix]
+        groupe = llm_groupe() if fournisseur == "groupe" else None
+        modele = c2.text_input("Modèle", value=defaut, key=f"chat_modele_{fournisseur}", disabled=bool(groupe))
         base_url, cle = None, None
-        if fournisseur == "mistral":
+        if groupe:
+            # adresse et clé lues dans les secrets, jamais affichées ni modifiables
+            modele, base_url, cle = groupe["modele"], groupe["url"], groupe["cle"]
+            st.caption("Serveur partagé du groupe, configuré par l'administrateur : rien à saisir. "
+                       "Une seule réponse est rédigée à la fois ; s'il ne répond pas, choisir un autre LLM.")
+        elif fournisseur == "mistral":
             terminal = bool(os.environ.get("MISTRAL_API_KEY"))
             if terminal:
                 st.caption("Une clé API Mistral est lue dans le terminal. Une clé saisie ci-dessous la remplace "
@@ -332,11 +416,12 @@ def afficher() -> None:
         with st.spinner("Recherche dans la RFE et rédaction de la réponse…"):
             try:
                 echange = [{"role": m["role"], "content": m["content"], "type": m.get("type")} for m in msgs]
-                tour = C.repondre(c8, C.client_llm(fournisseur, base_url, cle), modele, echange,
+                client = client_groupe(groupe) if groupe else C.client_llm(fournisseur, base_url, cle)
+                tour = C.repondre(c8, client, modele, echange,
                                   temperature=temperature, exemples=_exemples_p02(), catalogue=_catalogue())
             except Exception as e:  # erreur du LLM (clé, réseau, modèle inconnu…)
                 msgs.pop()
-                st.error(f"Assistant indisponible : {e}")
+                st.error(message_erreur(e, fournisseur))
                 return
         m = {"role": "assistant", "content": tour.texte, "type": tour.type, "requete": tour.requete,
              "passages": tour.passages, "actes": tour.actes}
